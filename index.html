@@ -267,15 +267,26 @@
       .contact-links a .arr{color:var(--gold-2); font-size:1.1rem}
 
       /* ---------- páginas internas ---------- */
-      .page{padding:40px 0 0}
+      .page{padding:6px 0 0}
       .back{
-        display:inline-flex; align-items:center; gap:9px; min-height:44px;
-        color:var(--gold-2); font-weight:700; font-size:.92rem; text-decoration:none;
-        margin-bottom:26px;
+        display:inline-flex; align-items:center; gap:6px; min-height:26px;
+        color:var(--muted); font-weight:500; font-size:.78rem; line-height:1.2;
+        letter-spacing:.02em; text-decoration:none;
+        margin-bottom:22px;
       }
-      .back:hover{text-decoration:underline; text-underline-offset:4px}
+      .back:hover{color:var(--gold-2); text-decoration:underline; text-underline-offset:4px}
       .detail-head{max-width:46rem; margin-bottom:36px}
       .detail-head h2{font-size:clamp(2.2rem, 5vw, 3.4rem)}
+      /* trajetória: o nome vem primeiro e maior, como título principal;
+         "Trajetória profissional" entra depois, menor, como subtítulo */
+      .detail-head h2.traj-name{font-size:clamp(2.55rem, 6.2vw, 4.3rem); line-height:1.02}
+      .traj-subtitle{
+        display:flex; align-items:center; gap:14px;
+        font-family:"Cormorant Garamond", Georgia, serif; font-weight:600;
+        font-size:clamp(1.45rem, 3vw, 1.95rem); line-height:1.15;
+        color:var(--gold-2); margin:14px 0 0;
+      }
+      .traj-subtitle::before{content:""; width:44px; height:1px; background:var(--gold); flex:none}
       .detail-head .sub{color:var(--muted); margin:16px 0 0; font-size:1.05rem; text-align:justify; hyphens:auto; -webkit-hyphens:auto}
       .detail-grid{display:grid; grid-template-columns:1.55fr .85fr; gap:48px; align-items:start}
       .detail h3{font-size:1.65rem; margin:38px 0 14px}
@@ -358,6 +369,22 @@
       .cv-photo img{width:100%; aspect-ratio:4/4.6; object-fit:cover; object-position:top center}
       .cv-photo figcaption{margin-top:12px; font-size:.82rem; color:var(--muted-2); text-align:center; letter-spacing:.03em}
       .cv-summary p{color:var(--body); margin:0 0 15px; font-size:1.01rem}
+      /* bloco do mini currículo: reúne, num quadro discreto, a
+         identificação, as funções exercidas e a experiência
+         institucional já constantes da página */
+      .mini-cv{
+        margin-top:34px; padding:28px 28px 30px;
+        border:1px solid var(--line-soft); border-radius:20px;
+        background:linear-gradient(180deg, var(--panel-2), var(--panel));
+      }
+      .mini-cv > h3{font-size:1.65rem; margin:0}
+      .mini-cv .id-list{margin-top:20px}
+      .mini-cv .timeline{margin-top:30px}
+      .mini-cv-sub{
+        font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+        color:var(--gold); font-weight:700; margin:0 0 2px;
+        font-family:"Libre Franklin", system-ui, sans-serif;
+      }
       .id-list{border-top:1px solid var(--line-soft); margin-top:26px}
       .id-list .row{
         display:grid; grid-template-columns:170px 1fr; gap:16px;
@@ -473,6 +500,7 @@
         .badge b{font-size:1.18rem}
         .badge .years{padding-left:14px}
         .badge .years b{font-size:1.6rem}
+        .mini-cv{padding:22px 20px 24px}
         .t-item{grid-template-columns:1fr; gap:4px}
         .id-list .row{grid-template-columns:1fr; gap:2px}
         .wa-float .lbl{display:none}
@@ -628,8 +656,8 @@
           <a class="back" href="#inicio"><span aria-hidden="true">←</span> Voltar à página inicial</a>
 
           <div class="detail-head">
-            <div class="rule"><span>Trajetória</span></div>
-            <h2 tabindex="-1" id="trajetoria-title">Trajetória profissional</h2>
+            <h2 class="traj-name" tabindex="-1" id="trajetoria-title">Leonardo Moura da Costa</h2>
+            <p class="traj-subtitle">Trajetória profissional</p>
             <p class="sub">Mais de vinte anos de atuação como operador do Direito, entre a prática forense, a gestão de departamentos jurídicos e a experiência em regimes especiais de intervenção e liquidação.</p>
           </div>
 
@@ -656,7 +684,9 @@
                 </p>
               </div>
 
-              <div class="id-list" aria-label="Identificação profissional">
+              <div class="mini-cv">
+                <h3>Mini currículo</h3>
+                <div class="id-list" aria-label="Identificação profissional">
                 <div class="row"><span class="k">Advocacia</span><span class="v">Leonardo Moura da Costa Sociedade Individual de Advocacia</span></div>
                 <div class="row"><span class="k">Inscrição</span><span class="v">OAB/RJ 166.735 · OAB/DF 62.754</span></div>
                 <div class="row"><span class="k">Formação</span><span class="v">Pós-graduação em Direito Previdenciário — PUC-RS</span></div>
@@ -664,7 +694,7 @@
               </div>
 
               <div class="timeline">
-                <h3>Percurso profissional</h3>
+                <h4 class="mini-cv-sub">Funções exercidas</h4>
                 <div class="t-item">
                   <span class="when">Início</span>
                   <div>
@@ -707,7 +737,8 @@
                 <span class="chip">ANS</span>
                 <span class="chip">ANP</span>
                 <span class="chip plain">Intervenção e liquidação</span>
-                <span class="chip plain">Previdência complementar</span>
+                  <span class="chip plain">Previdência complementar</span>
+                </div>
               </div>
 
               <div class="cta-row">
@@ -990,7 +1021,7 @@
           wa:"Olá, Dr. Leonardo. Meu plano de saúde negou meu medicamento e preciso de orientação."
         },
         "psoriase-medicamento-negado": {
-          tag:"Direito da Saúde · Psoríase",
+          tag:"Direito da Saúde",
           title:"Psoríase: medicamento negado pelo plano",
           sub:"Imunobiológicos como Tremfya (guselcumabe) e Taltz (ixequizumabe) são indicados para casos moderados a graves de psoríase. Quando o plano nega o tratamento prescrito, há caminhos a avaliar.",
           blocks:[
