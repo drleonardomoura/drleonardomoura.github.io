@@ -59,8 +59,7 @@
         padding-top:10px; padding-bottom:10px;
         font-size:.78rem; letter-spacing:.06em; color:var(--muted);
       }
-      .topstrip .oab{white-space:nowrap}
-      .topstrip nav{display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end}
+      .topstrip nav{display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-start; margin-left:-10px}
       .topstrip nav a{
         text-decoration:none; color:var(--muted); font-weight:600;
         padding:8px 10px; min-height:36px; display:inline-flex; align-items:center; border-radius:8px;
@@ -69,21 +68,34 @@
       @media (max-width:640px){ .topstrip nav{display:none} .topstrip .wrap{justify-content:center; text-align:center} }
 
       /* ---------- hero ---------- */
-      .hero{padding:52px 0 8px}
-      .hero-grid{display:grid; grid-template-columns:1.08fr .92fr; gap:52px; align-items:center}
+      .hero{padding:44px 0 8px}
+      /* nome de ponta a ponta: começa na margem esquerda e termina na
+         margem direita, na mesma linha vertical da borda da foto */
+      .masthead{margin-bottom:38px}
+      .hero-name{line-height:0}
+      .hero-name svg{display:block; width:100%; height:auto}
+      .hero-name text{
+        font-family:"Cormorant Garamond", Georgia, serif;
+        font-size:104px; font-weight:600; fill:var(--text);
+      }
+      .sociedade{
+        display:flex; align-items:center; gap:18px; margin:14px 0 0;
+        font-size:.85rem; letter-spacing:.3em; text-transform:uppercase;
+        color:var(--gold); font-weight:600; white-space:nowrap;
+      }
+      .sociedade::after{content:""; flex:1; height:1px; background:var(--line)}
+      .hero-grid{display:grid; grid-template-columns:1.08fr .92fr; gap:52px; align-items:start}
+      .hero-copy{padding-top:14px}
       .rule{display:flex; align-items:center; gap:14px; margin-bottom:22px}
       .rule::before{content:""; width:44px; height:1px; background:var(--gold)}
       .rule span{font-size:.74rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:700}
-      .hero h1{font-size:clamp(2.7rem, 6vw, 4.4rem); letter-spacing:.01em}
-      .hero h1 em{font-style:italic; color:var(--gold-2)}
       .hero .role{
-        margin-top:14px; font-size:1.02rem; color:var(--text); font-weight:600; letter-spacing:.02em;
+        margin:0; font-size:1.02rem; color:var(--text); font-weight:600; letter-spacing:.02em;
       }
       .hero .role .sep{color:var(--gold); margin:0 8px}
       .hero p.lead{
-        margin:20px 0 0; color:var(--muted); font-size:1.06rem; max-width:34rem;
+        margin:20px 0 0; color:#c4beb0; font-size:1.06rem; max-width:34rem; font-weight:400;
       }
-      .hero p.lead strong{color:var(--text); font-weight:700}
       .cta-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:30px}
       .btn{
         display:inline-flex; align-items:center; justify-content:center; gap:10px;
@@ -154,8 +166,7 @@
       .about-photo figcaption{
         margin-top:12px; font-size:.82rem; color:var(--muted-2); text-align:center; letter-spacing:.03em;
       }
-      .about-text p{color:var(--muted); margin:0 0 16px; font-size:1.01rem}
-      .about-text p strong{color:var(--text)}
+      .about-text p{color:#b7b1a4; margin:0 0 16px; font-size:1.01rem; font-weight:400}
       .timeline{margin-top:30px; border-top:1px solid var(--line-soft)}
       .t-item{
         display:grid; grid-template-columns:150px 1fr; gap:18px;
@@ -258,8 +269,9 @@
 
       @media (max-width:900px){
         .hero-grid{grid-template-columns:1fr; gap:38px}
-        .hero{padding-top:36px}
-        .hero-photo{max-width:480px}
+        .hero{padding-top:34px}
+        .hero-copy{padding-top:0}
+        .hero-photo{max-width:480px; width:100%; margin-left:auto}
         .strip .wrap{grid-template-columns:1fr 1fr}
         .strip .cell:nth-child(3){border-left:none}
         .strip .cell{border-top:1px solid var(--line-soft)}
@@ -270,6 +282,8 @@
         .contact-photo{max-width:440px; width:100%; margin:0 auto}
       }
       @media (max-width:640px){
+        .masthead{margin-bottom:30px}
+        .sociedade{font-size:.68rem; letter-spacing:.16em; gap:12px; margin-top:10px}
         .areas-grid, .themes-grid{grid-template-columns:1fr}
         .hero-photo .badge{padding:14px 16px; gap:14px}
         .badge b{font-size:1.18rem}
@@ -290,7 +304,6 @@
 
     <div class="topstrip">
       <div class="wrap">
-        <span class="oab">OAB/RJ 166.735 &nbsp;·&nbsp; OAB/DF 62.754</span>
         <nav aria-label="Navegação principal">
           <a href="#trajetoria">Trajetória</a>
           <a href="#areas">Áreas de atuação</a>
@@ -303,15 +316,24 @@
 
     <!-- HERO -->
     <header class="hero">
-      <div class="wrap hero-grid">
-        <div>
+      <div class="wrap">
+        <div class="masthead">
+          <h1 class="hero-name">
+            <svg viewBox="0 0 1076 96" role="img" aria-label="Leonardo Moura da Costa" preserveAspectRatio="xMinYMid meet">
+              <text x="0" y="78" textLength="1076" lengthAdjust="spacingAndGlyphs">Leonardo Moura da Costa</text>
+            </svg>
+          </h1>
+          <p class="sociedade">Sociedade Individual de Advocacia</p>
+        </div>
+
+        <div class="hero-grid">
+        <div class="hero-copy">
           <div class="rule"><span>Advocacia consultiva e contenciosa</span></div>
-          <h1>Leonardo Moura<br />da Costa</h1>
           <p class="role">Advogado<span class="sep">—</span>Gerente de Governança e Riscos</p>
           <p class="lead">
-            Mais de <strong>20 anos de prática forense</strong>, com trajetória em grandes empresas e
+            Mais de 20 anos de prática forense, com trajetória em grandes empresas e
             entidades, gestão jurídica e regimes de intervenção e liquidação. Atendimento a
-            <strong>pessoas e empresas</strong>, com sobriedade, técnica e atenção direta ao seu caso.
+            pessoas e empresas, com sobriedade, técnica e atenção direta ao seu caso.
           </p>
           <div class="cta-row">
             <a class="btn btn-gold" href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20falar%20sobre%20o%20meu%20caso." target="_blank" rel="noopener">
@@ -334,13 +356,14 @@
           <div class="badge">
             <div class="who">
               <b>Leonardo Moura da Costa</b>
-              <small>ADVOGADO · OAB/RJ 166.735 | OAB/DF 62.754</small>
+              <small>ADVOGADO</small>
             </div>
             <div class="years">
               <b>+20</b>
               <small>ANOS DE PRÁTICA<br />FORENSE</small>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -373,13 +396,13 @@
 
           <div class="about-text">
             <p>
-              Com <strong>mais de 20 anos como operador do Direito</strong>, Leonardo foi gerente e coordenador
+              Com mais de 20 anos como operador do Direito, Leonardo foi gerente e coordenador
               jurídico de grandes empresas e entidades. Construiu experiência prática em
-              <strong>regimes de intervenção e liquidação</strong> e em temas regulatórios, com atuação
-              institucional junto a <strong>ANP, PREVIC e ANS</strong>.
+              regimes de intervenção e liquidação e em temas regulatórios, com atuação
+              institucional junto a ANP, PREVIC e ANS.
             </p>
             <p>
-              Hoje é <strong>gerente de governança e riscos em previdência complementar</strong> e mantém sua
+              Hoje é gerente de governança e riscos em previdência complementar e mantém sua
               sociedade unipessoal de advocacia, com atendimento consultivo e contencioso para pessoas
               físicas e empresas.
             </p>
