@@ -89,13 +89,20 @@
       .rule{display:flex; align-items:center; gap:14px; margin-bottom:22px}
       .rule::before{content:""; width:44px; height:1px; background:var(--gold)}
       .rule span{font-size:.74rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font-weight:700}
-      .hero .role{
-        margin:0; font-size:1.02rem; color:var(--text); font-weight:600; letter-spacing:.02em;
+      .hero-statement{
+        margin:0; max-width:31rem;
+        font-family:"Cormorant Garamond", Georgia, serif;
+        font-size:clamp(1.9rem, 3.4vw, 2.55rem); font-weight:600; line-height:1.14;
+        color:var(--text);
       }
-      .hero .role .sep{color:var(--gold); margin:0 8px}
+      .hero-statement::before{
+        content:""; display:block; width:44px; height:1px;
+        background:var(--gold); margin-bottom:24px;
+      }
       .hero p.lead{
-        margin:20px 0 0; color:#c4beb0; font-size:1.06rem; max-width:34rem; font-weight:400;
+        margin:24px 0 0; color:#c4beb0; font-size:1.05rem; max-width:36rem; font-weight:400;
       }
+      .hero p.lead + p.lead{margin-top:16px}
       .cta-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:30px}
       .btn{
         display:inline-flex; align-items:center; justify-content:center; gap:10px;
@@ -328,12 +335,20 @@
 
         <div class="hero-grid">
         <div class="hero-copy">
-          <div class="rule"><span>Advocacia consultiva e contenciosa</span></div>
-          <p class="role">Advogado<span class="sep">—</span>Gerente de Governança e Riscos</p>
+          <p class="hero-statement">Autoridade construída na gestão, na regulação e nos tribunais.</p>
           <p class="lead">
-            Mais de 20 anos de prática forense, com trajetória em grandes empresas e
-            entidades, gestão jurídica e regimes de intervenção e liquidação. Atendimento a
-            pessoas e empresas, com sobriedade, técnica e atenção direta ao seu caso.
+            Com mais de duas décadas de prática forense, Leonardo Moura da Costa ocupou
+            posições de gerência e coordenação jurídica em grandes empresas e entidades,
+            conduziu carteiras de contencioso e assessorou o Interventor Federal nomeado
+            pela PREVIC, com atuação em regimes de intervenção e liquidação — experiência
+            de quem conhece o Direito também por dentro das instituições que o aplicam.
+          </p>
+          <p class="lead">
+            Hoje à frente da governança e da gestão de riscos em previdência complementar,
+            com atuação institucional junto à PREVIC, à ANS e à ANP, atende pessoas e
+            empresas nos três regimes previdenciários, em Direito da Saúde e nas áreas
+            cível, empresarial, trabalhista e contratual, com análise direta do caso,
+            sobriedade e estratégia definida desde a primeira conversa.
           </p>
           <div class="cta-row">
             <a class="btn btn-gold" href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20falar%20sobre%20o%20meu%20caso." target="_blank" rel="noopener">
