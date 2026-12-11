@@ -63,21 +63,39 @@
         background:#000;
       }
       .topstrip .wrap{
-        display:flex; align-items:center; justify-content:space-between; gap:14px;
-        padding-top:8px; padding-bottom:8px;
+        display:flex; align-items:center; justify-content:space-between; gap:20px;
+        padding-top:16px; padding-bottom:16px;
         font-size:.8rem; letter-spacing:.05em; color:var(--muted);
       }
-      .topstrip nav{display:flex; gap:2px; flex-wrap:wrap; margin-left:-10px}
+      .topstrip nav{display:flex; gap:10px; flex-wrap:wrap; width:100%; justify-content:space-between}
       .topstrip nav a{
-        text-decoration:none; color:var(--muted); font-weight:600;
-        padding:8px 10px; min-height:38px; display:inline-flex; align-items:center; border-radius:8px;
+        text-decoration:none; color:#171204; font-weight:700;
+        font-size:.93rem; letter-spacing:.02em; line-height:1.2; text-align:center;
+        padding:14px 16px; min-height:52px;
+        display:inline-flex; align-items:center; justify-content:center;
+        border-radius:999px;
+        background:linear-gradient(180deg, var(--gold-2), var(--gold));
+        border:1px solid var(--gold-2);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 8px 22px rgba(201,164,92,.18);
+        -webkit-tap-highlight-color:transparent;
+        transition:background .15s ease, box-shadow .15s ease, transform .15s ease;
       }
-      .topstrip nav a:hover{color:var(--gold-2)}
-      .topstrip .where{text-align:right}
-      @media (max-width:720px){
-        .topstrip .wrap{flex-direction:column; gap:2px; padding-top:6px; padding-bottom:10px}
-        .topstrip nav{margin-left:0; justify-content:center}
-        .topstrip .where{text-align:center; font-size:.74rem}
+      .topstrip nav a:hover{
+        background:linear-gradient(180deg, #f4e0ae, var(--gold-2));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 10px 26px rgba(201,164,92,.3);
+      }
+      .topstrip nav a:active{
+        background:linear-gradient(180deg, var(--gold), #b08d45);
+        box-shadow:inset 0 2px 6px rgba(23,18,4,.35);
+        transform:translateY(1px);
+      }
+      @media (max-width:860px){
+        .topstrip .wrap{flex-direction:column; gap:12px; padding-top:14px; padding-bottom:14px}
+        .topstrip nav{
+          display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%;
+        }
+        .topstrip nav a{padding:14px 12px; width:100%}
+        .topstrip nav a:nth-child(3), .topstrip nav a:last-child{grid-column:1 / -1}
       }
 
       /* ---------- hero ---------- */
@@ -116,11 +134,19 @@
       .btn-gold:hover{background:linear-gradient(180deg, #f2dcab, var(--gold-2))}
       .btn-ghost{background:transparent; color:var(--text); border:1px solid rgba(242,238,227,.3)}
       .btn-ghost:hover{border-color:var(--gold); color:var(--gold-2)}
+      @media (max-width:640px){
+        .cta-row .btn{flex:1 1 100%}
+      }
       .hero-meta{
-        margin-top:28px; display:flex; gap:10px 26px; flex-wrap:wrap;
+        margin-top:22px; display:flex; gap:8px 22px; flex-wrap:wrap; align-items:center;
         font-size:.86rem; color:var(--muted);
       }
-      .hero-meta span{display:inline-flex; align-items:center; gap:8px}
+      .hero-meta a{
+        display:inline-flex; align-items:center; gap:8px;
+        padding:6px 2px; color:var(--muted); text-decoration:none;
+        transition:color .15s ease;
+      }
+      .hero-meta a:hover{color:var(--gold-2); text-decoration:underline; text-underline-offset:4px}
       .dot{width:6px; height:6px; border-radius:50%; background:var(--gold); flex:none}
 
       .hero-photo{display:flex; flex-direction:column; gap:14px}
@@ -359,6 +385,38 @@
       }
       .chip.plain{border-color:var(--line-soft); color:var(--muted); background:transparent}
 
+      /* ---------- área do cliente ---------- */
+      .cliente-card{
+        max-width:560px; margin:0 auto;
+        border:1px solid var(--line); border-radius:24px;
+        background:linear-gradient(180deg, var(--panel-2), var(--panel));
+        padding:40px 38px 38px;
+      }
+      .cliente-card .rule{justify-content:flex-start}
+      .cliente-card h2{font-size:clamp(2rem, 4.5vw, 2.7rem)}
+      .cliente-card .intro{color:var(--muted); margin:14px 0 28px; font-size:1rem; text-align:justify; hyphens:auto; -webkit-hyphens:auto}
+      .cliente-field{margin-bottom:16px}
+      .cliente-field label{
+        display:block; font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+        color:var(--gold); font-weight:700; margin-bottom:8px;
+      }
+      .cliente-field input{
+        width:100%; min-height:52px; padding:14px 16px;
+        background:rgba(0,0,0,.55); border:1px solid var(--line-soft); border-radius:12px;
+        color:var(--muted); font:inherit; font-size:.98rem;
+      }
+      .cliente-field input::placeholder{color:var(--muted-2)}
+      .cliente-field input:disabled{opacity:.75; cursor:not-allowed}
+      .cliente-note{
+        border-top:1px solid var(--line-soft); margin-top:26px; padding-top:22px;
+        color:var(--muted); font-size:.95rem; text-align:justify; hyphens:auto; -webkit-hyphens:auto;
+      }
+      .cliente-note p{margin:0 0 20px}
+      .cliente-note .btn{width:100%}
+      @media (max-width:640px){
+        .cliente-card{padding:30px 22px 28px}
+      }
+
       /* ---------- footer ---------- */
       footer{
         margin-top:72px; border-top:1px solid var(--line-soft);
@@ -424,7 +482,7 @@
       }
       @media (prefers-reduced-motion: reduce){
         html{scroll-behavior:auto}
-        .btn, .theme, .area-square, .band{transition:none}
+        .btn, .theme, .area-square, .band, .topstrip nav a{transition:none}
       }
     </style>
   </head>
@@ -433,11 +491,11 @@
     <div class="topstrip">
       <div class="wrap">
         <nav aria-label="Navegação principal">
-          <a href="#/trajetoria">Trajetória</a>
+          <a href="#/trajetoria">Trajetória profissional</a>
           <a href="#areas">Áreas de atuação</a>
-          <a href="#contato">Contato</a>
+          <a href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20atendimento%20presencial%20no%20Rio%20de%20Janeiro%2FRJ%20ou%20on-line." target="_blank" rel="noopener" aria-label="Rio de Janeiro/RJ, atendimento on-line em todo o Brasil — falar no WhatsApp">Rio de Janeiro/RJ · Atendimento on-line em todo o Brasil</a>
+          <a href="#/area-do-cliente">Área do cliente</a>
         </nav>
-        <span class="where">Rio de Janeiro · atendimento on-line em todo o Brasil</span>
       </div>
     </div>
 
@@ -484,12 +542,11 @@
                   <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
                   Falar no WhatsApp
                 </a>
-                <a class="btn btn-ghost" href="#areas">Conhecer as áreas de atuação</a>
               </div>
               <div class="hero-meta">
-                <span><i class="dot"></i> Presencial no Rio de Janeiro</span>
-                <span><i class="dot"></i> On-line para todo o Brasil</span>
-                <span><i class="dot"></i> Seg a sex, das 9h às 18h</span>
+                <a href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20atendimento%20presencial%20no%20Rio%20de%20Janeiro." target="_blank" rel="noopener"><i class="dot"></i> Presencial no Rio de Janeiro</a>
+                <a href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20atendimento%20on-line." target="_blank" rel="noopener"><i class="dot"></i> On-line para todo o Brasil</a>
+                <a href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20falar%20sobre%20o%20meu%20caso." target="_blank" rel="noopener"><i class="dot"></i> Seg a sex, das 9h às 18h</a>
               </div>
             </div>
 
@@ -657,6 +714,38 @@
                 <a class="btn btn-gold" href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Gostaria%20de%20falar%20sobre%20o%20meu%20caso." target="_blank" rel="noopener">Falar no WhatsApp</a>
                 <a class="btn btn-ghost" href="#areas">Ver as áreas de atuação</a>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PÁGINA: ÁREA DO CLIENTE ============ -->
+    <div class="view" id="view-cliente">
+      <div class="page">
+        <div class="wrap">
+          <a class="back" href="#inicio"><span aria-hidden="true">←</span> Voltar à página inicial</a>
+
+          <div class="cliente-card">
+            <div class="rule"><span>Acesso restrito</span></div>
+            <h2 tabindex="-1" id="cliente-title">Área do cliente</h2>
+            <p class="intro">Espaço reservado aos clientes do escritório para acompanhar, com login e senha próprios, as informações detalhadas do seu processo.</p>
+
+            <div class="cliente-field">
+              <label for="cliente-login">Login</label>
+              <input id="cliente-login" type="text" placeholder="Seu login de acesso" autocomplete="off" disabled aria-describedby="cliente-aviso" />
+            </div>
+            <div class="cliente-field">
+              <label for="cliente-senha">Senha</label>
+              <input id="cliente-senha" type="password" placeholder="Sua senha" autocomplete="off" disabled aria-describedby="cliente-aviso" />
+            </div>
+
+            <div class="cliente-note">
+              <p id="cliente-aviso">O acesso é liberado pelo escritório, cliente a cliente. Se você já é cliente e ainda não recebeu seu login e senha, solicite a liberação pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>
+              <a class="btn btn-gold" href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Sou%20cliente%20e%20gostaria%20de%20solicitar%20meu%20acesso%20%C3%A0%20%C3%A1rea%20do%20cliente%20para%20acompanhar%20meu%20processo." target="_blank" rel="noopener">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+                Solicitar acesso pelo WhatsApp
+              </a>
             </div>
           </div>
         </div>
@@ -1011,7 +1100,7 @@
       }
 
       function showView(id){
-        ["view-home","view-trajetoria","view-detail"].forEach(function(v){
+        ["view-home","view-trajetoria","view-cliente","view-detail"].forEach(function(v){
           document.getElementById(v).classList.toggle("active", v === id);
         });
       }
@@ -1021,8 +1110,15 @@
         if (hash === "#/trajetoria") {
           showView("view-trajetoria");
           document.title = "Trajetória — Leonardo Moura da Costa";
-          window.scrollTo(0, 0);
+          window.scrollTo({top:0, behavior:"instant"});
           document.getElementById("trajetoria-title").focus({preventScroll:true});
+          return;
+        }
+        if (hash === "#/area-do-cliente") {
+          showView("view-cliente");
+          document.title = "Área do cliente — Leonardo Moura da Costa";
+          window.scrollTo({top:0, behavior:"instant"});
+          document.getElementById("cliente-title").focus({preventScroll:true});
           return;
         }
         var mArea = hash.match(/^#\/area\/([\w-]+)$/);
@@ -1031,7 +1127,7 @@
           if (area) {
             renderArea(area);
             showView("view-detail");
-            window.scrollTo(0, 0);
+            window.scrollTo({top:0, behavior:"instant"});
             document.getElementById("detail-title").focus({preventScroll:true});
             return;
           }
@@ -1040,7 +1136,7 @@
         if (mTema && TEMAS[mTema[1]]) {
           renderTema(TEMAS[mTema[1]]);
           showView("view-detail");
-          window.scrollTo(0, 0);
+          window.scrollTo({top:0, behavior:"instant"});
           document.getElementById("detail-title").focus({preventScroll:true});
           return;
         }
@@ -1052,7 +1148,7 @@
             document.getElementById(target).scrollIntoView();
           });
         } else {
-          window.scrollTo(0, 0);
+          window.scrollTo({top:0, behavior:"instant"});
         }
       }
 
