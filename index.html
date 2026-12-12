@@ -1281,16 +1281,18 @@
        e-mail ao cliente, e o login do cliente nunca é o CPF dele. Por
        dentro, cada login vira um endereço interno do Supabase
        (login@acesso.leonardomoura.adv.br), guardado na ficha do cliente.
-       O login do administrador é o CPF dele, reconhecido por uma
-       verificação criptográfica (o número não fica escrito nesta página)
-       e ligado ao e-mail de administrador do Supabase; a senha dele é a
-       que ele define pelo link de recuperação ou troca no painel.
+       O acesso do escritório é pré-definido: o login é o CPF do
+       administrador, reconhecido por uma verificação criptográfica
+       (o número não fica escrito nesta página) e ligado à conta interna
+       escritorio@leonardomoura.adv.br no Supabase, cuja senha já está
+       gravada no banco — sem link de e-mail e sem troca pelo painel.
+       Essa conta interna é reconhecida aqui como administradora.
        Cliente: somente os próprios dados, conforme as regras do banco. */
     (function(){
       "use strict";
       var SUPABASE_URL = "https://civmfatiqodqwdpdhkdv.supabase.co";
       var SUPABASE_KEY = "sb_publishable_J3CAHnQzQlJz8QP81jOoXg_BB3thBcp";
-      var ADMIN_EMAIL = "drleonardomoura@gmail.com";
+      var ADMIN_EMAIL = "escritorio@leonardomoura.adv.br";
       var WA_ESCRITORIO = "https://wa.me/5521964508243?text=" +
         encodeURIComponent("Olá, Dr. Leonardo. Sou cliente e gostaria de solicitar meu login e senha da área do cliente para acompanhar meu processo.");
 
@@ -1753,7 +1755,7 @@
         var abas = [["clientes", "Clientes"], ["processos", "Processos"],
                     ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
                     ["documentos", "Documentos"], ["contratos", "Contrato e pagamentos"],
-                    ["mensagens", "Mensagens"], ["seguranca", "Minha senha"]];
+                    ["mensagens", "Mensagens"], ["seguranca", "Acesso do escritório"]];
         html += abasHTML(abas, estado.abaAdmin, "aba-admin");
         html += '<div class="panel-sec">' + secaoAdmin(estado.abaAdmin) + "</div>";
         root.innerHTML = html;
@@ -1822,14 +1824,12 @@
             '<div id="lista-clientes">' + listaClientesHTML() + "</div>";
         }
         if (aba === "seguranca") {
-          return "<h3>Minha senha</h3>" +
-            "<p>Troque a senha do seu acesso de administrador. " +
-            "Nos próximos acessos, entre com o seu CPF e a nova senha.</p>" +
-            '<form id="form-senha" novalidate><div class="form-grid">' +
-              campo("nova_senha", "Nova senha", "", { tipo: "password", autocomplete: "new-password", hint: "Pelo menos 8 caracteres." }) +
-              campo("confirma_senha", "Confirmar a senha", "", { tipo: "password", autocomplete: "new-password" }) +
-            "</div>" +
-            '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Trocar senha</button></div></form>';
+          return "<h3>Acesso do escritório</h3>" +
+            "<p>Seu acesso de administrador é pré-definido e fixo: " +
+            "login com o seu CPF e a senha já gravada. " +
+            "Ele não é trocado por esta página nem depende de link de e-mail. " +
+            "Os acessos dos clientes continuam sendo criados por você, " +
+            "cliente a cliente, na aba Clientes — nunca pelo CPF do cliente.</p>";
         }
         if (aba === "processos") {
           r = registroEditando("processos") || {};
@@ -2212,9 +2212,14 @@
           render(); return;
         }
         comBotao(botao, ehLoginDoAdministrador(login).then(function(doAdministrador){
-          /* CPF do administrador cai no e-mail dele no Supabase, com a
-             senha que ele definiu; os demais logins são os criados pelo
-             escritório para cada cliente */
+          /* cliente nunca entra por CPF: só o CPF do administrador é
+             aceito nesse formato */
+          if (pareceCpf(login) && !doAdministrador)
+            throw new Error("Login ou senha incorretos. Confira os dados entregues pelo escritório e tente novamente.");
+          /* CPF do administrador cai na conta interna pré-definida do
+             escritório no Supabase, com a senha já gravada no banco;
+             os demais logins são os criados pelo escritório para
+             cada cliente */
           var email = doAdministrador ? ADMIN_EMAIL : emailDoLogin(login);
           return sb.auth.signInWithPassword({ email: email, password: senha });
         }))
