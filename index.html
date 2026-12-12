@@ -518,6 +518,13 @@
       .export-row{display:flex; flex-wrap:wrap; gap:10px; margin:0 0 18px}
       .export-row .btn[disabled]{cursor:not-allowed}
       .locked-note{font-size:.86rem; color:var(--muted-2); margin:-6px 0 18px; line-height:1.6}
+      .form-subhead{
+        grid-column:1 / -1; margin:14px 0 18px; padding-top:22px;
+        border-top:1px solid var(--line-soft);
+      }
+      .form-subhead h4{margin:0 0 6px}
+      .form-subhead p{margin:0; color:var(--muted); font-size:.92rem; line-height:1.6; text-align:justify; hyphens:auto; -webkit-hyphens:auto}
+      .form-subhead .legacy{color:var(--gold-2)}
 
       /* ---------- honorários (só administrador) ---------- */
       .hon-filtros{display:grid; grid-template-columns:2fr 1fr; gap:0 16px}
@@ -574,6 +581,48 @@
         font-family:"Cormorant Garamond", Georgia, serif; font-weight:600;
         color:var(--gold-2); font-size:clamp(1.7rem, 5vw, 2.3rem); line-height:1.1;
         overflow-wrap:anywhere;
+      }
+
+      /* ---------- controle financeiro / ficha do cliente / decisões ---------- */
+      .subnav{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px}
+      .subnav button{
+        min-height:42px; padding:9px 15px; border-radius:999px; cursor:pointer;
+        background:rgba(201,164,92,.07); color:var(--gold-2);
+        border:1px solid var(--line); font:inherit; font-size:.88rem; font-weight:700;
+      }
+      .subnav button:hover{border-color:var(--gold-2)}
+      .fin-sec{scroll-margin-top:24px; padding-top:8px}
+      .modalidades{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px}
+      .modalidade{
+        border:1px solid var(--line); border-radius:12px; padding:10px 13px;
+        background:rgba(201,164,92,.06); color:var(--body); font-size:.88rem; line-height:1.5;
+      }
+      .modalidade b{color:var(--gold-2); display:block; font-size:.78rem; letter-spacing:.08em; text-transform:uppercase}
+      .cliente-field input[type="file"]{padding:12px 14px; color:var(--body)}
+      .cliente-field input[type="file"]::file-selector-button{
+        margin-right:12px; padding:9px 14px; border-radius:999px; cursor:pointer;
+        border:1px solid var(--gold-2); background:linear-gradient(180deg, var(--gold-2), var(--gold));
+        color:#171204; font:inherit; font-weight:700;
+      }
+      .arquivo-atual{
+        display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+        border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px;
+        background:rgba(0,0,0,.4); color:var(--body); font-size:.92rem; margin:0 0 14px;
+      }
+      .detalhe-topo{display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:flex-start}
+      .detalhe-topo h3{margin-bottom:4px}
+      .mini-stats{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
+      .mini-stats span{
+        border:1px solid var(--line-soft); border-radius:999px; padding:6px 12px;
+        color:var(--muted); font-size:.83rem; background:rgba(0,0,0,.35);
+      }
+      .mini-stats b{color:var(--gold-2)}
+      .processo-card{border-color:var(--line)}
+      .grupo-decisao{margin-bottom:26px}
+      .grupo-decisao > h4{margin-top:22px}
+      @media (max-width:640px){
+        .subnav button{flex:1 1 calc(50% - 8px)}
+        .arquivo-atual .btn{width:100%}
       }
 
       /* ---------- footer ---------- */
@@ -892,7 +941,7 @@
           <div class="cliente-card" id="cliente-card">
             <div class="rule"><span>Acesso restrito</span></div>
             <h2 tabindex="-1" id="cliente-title">Área do cliente</h2>
-            <p class="intro" id="cliente-intro">Espaço reservado aos clientes do escritório para acompanhar as informações detalhadas do seu processo. O acesso é feito com o login e a senha criados pelo escritório e entregues a cada cliente.</p>
+            <p class="intro" id="cliente-intro">Espaço reservado aos clientes do escritório para acompanhar seus processos, andamentos, prazos, documentos, sentença e acórdão. O acesso é feito com o login e a senha criados pelo escritório e entregues a cada cliente.</p>
 
             <div id="cliente-root">
               <form id="login-form" novalidate>
@@ -1375,9 +1424,12 @@
         msg: null, editando: {}, confirmarExclusao: "",
         buscaCliente: "", msgClienteId: "", buscaNewsletter: "", newsletterErro: "",
         buscaHonorarios: "", filtroHonorarios: "todos", projecoes: {},
+        clienteDetalheId: "", processoDetalheId: "", processoClienteId: "",
+        filtroProcessoCliente: "", preClienteId: "", preProcessoId: "",
+        preTipoDocumento: "", custasErro: "",
         dados: { clientes: [], processos: [], andamentos: [], prazos: [],
                  documentos: [], contratos: [], pagamentos: [], mensagens: [],
-                 newsletter_emails: [] },
+                 custas: [], newsletter_emails: [] },
         meuCliente: null
       };
 
@@ -1430,6 +1482,20 @@
       };
       var TIPOS_RELEVANTES = ["distribuicao", "tutela_deferida", "resultado_favoravel",
                               "sentenca_favoravel", "acordao_favoravel", "stj_favoravel"];
+      /* as três modalidades de honorários combinam entre si: o mesmo
+         cliente/processo pode ter valor no início, pagamentos mensais
+         ou periódicos durante e êxito ao final */
+      var MODALIDADES = {
+        inicio: "No início", periodico: "Mensal / periódico",
+        exito: "Êxito ao final", outro: "Outro"
+      };
+      var TIPOS_DOCUMENTO = {
+        documento: "Documento", sentenca: "Sentença", acordao: "Acórdão"
+      };
+      var TIPOS_CUSTA = {
+        custas: "Custas judiciais", deposito_judicial: "Depósito judicial",
+        outro: "Outra despesa processual"
+      };
 
       function traduzirErro(e){
         var m = String((e && e.message) || e || "");
@@ -1448,8 +1514,34 @@
             (baixo.indexOf("could not find") > -1 || baixo.indexOf("does not exist") > -1 ||
              baixo.indexOf("schema cache") > -1))
           return "A tabela da newsletter ainda não está disponível no banco. A lista não pôde ser carregada nem gravada.";
+        if ((baixo.indexOf("banco") > -1 || baixo.indexOf("agencia") > -1 ||
+             baixo.indexOf("tipo_conta") > -1 || baixo.indexOf("titular_conta") > -1 ||
+             baixo.indexOf("cpf_titular_conta") > -1 || baixo.indexOf("chave_pix") > -1) &&
+            (baixo.indexOf("could not find") > -1 || baixo.indexOf("does not exist") > -1 ||
+             baixo.indexOf("schema cache") > -1))
+          return "As colunas dos dados bancários (banco, agência, conta, tipo de conta, titular, CPF do titular e chave Pix) ainda não estão disponíveis na tabela de clientes. Os dados bancários não foram gravados.";
+        if (baixo.indexOf("numero_cliente") > -1 &&
+            (baixo.indexOf("could not find") > -1 || baixo.indexOf("does not exist") > -1 ||
+             baixo.indexOf("schema cache") > -1))
+          return "A coluna numero_cliente ainda não está disponível na tabela de clientes. O cadastro não foi gravado.";
+        if (baixo.indexOf("custas") > -1 &&
+            (baixo.indexOf("could not find") > -1 || baixo.indexOf("does not exist") > -1 ||
+             baixo.indexOf("schema cache") > -1))
+          return "A tabela de custas e depósitos judiciais ainda não está disponível no banco. O restante do painel continua funcionando.";
+        if (baixo.indexOf("bucket not found") > -1)
+          return "O bucket de arquivos documentos ainda não está disponível no Supabase. O arquivo não foi arquivado.";
+        if (baixo.indexOf("payload too large") > -1 || baixo.indexOf("file size") > -1)
+          return "Arquivo grande demais para o armazenamento. Envie um arquivo de até 20 MB.";
         if (baixo.indexOf("duplicate key") > -1 || baixo.indexOf("unique constraint") > -1)
-          return "Este e-mail já está cadastrado na lista da newsletter.";
+          return "Registro duplicado: confira se o número do cliente ou o e-mail já não está cadastrado.";
+        if ((baixo.indexOf("arquivo_path") > -1 || baixo.indexOf("arquivo_nome") > -1 ||
+             baixo.indexOf("comprovante_path") > -1 || baixo.indexOf("valor_inicio") > -1 ||
+             baixo.indexOf("valor_periodico") > -1 || baixo.indexOf("valor_exito") > -1 ||
+             baixo.indexOf("percentual_exito") > -1 || baixo.indexOf("data_assinatura") > -1 ||
+             baixo.indexOf("data_decisao") > -1 || baixo.indexOf("modalidade") > -1) &&
+            (baixo.indexOf("could not find") > -1 || baixo.indexOf("does not exist") > -1 ||
+             baixo.indexOf("schema cache") > -1))
+          return "As colunas novas (modalidades, arquivo do contrato, sentença/acórdão e comprovante) ainda não estão disponíveis no banco. Nada foi gravado.";
         if (baixo.indexOf("row-level security") > -1 || baixo.indexOf("permission denied") > -1)
           return "Sem permissão para acessar estes dados. Entre novamente com o acesso do escritório e tente outra vez.";
         if (baixo.indexOf("expired") > -1 || baixo.indexOf("invalid token") > -1 ||
@@ -1471,12 +1563,20 @@
       }
 
       /* ---------- campos de formulário ---------- */
+      var contadorCampo = 0;
+      function idCampo(nome, opts){
+        opts = opts || {};
+        if (opts.idExato) return opts.idExato;
+        contadorCampo++;
+        return "f-" + nome + (opts.sufixoId || "") + "-" + contadorCampo;
+      }
       function campo(nome, rotulo, valor, opts){
         opts = opts || {};
         var tipo = opts.tipo || "text";
+        var id = idCampo(nome, opts);
         return '<div class="cliente-field' + (opts.full ? " full" : "") + '">' +
-          '<label for="f-' + nome + (opts.sufixoId || "") + '">' + esc(rotulo) + "</label>" +
-          '<input id="f-' + nome + (opts.sufixoId || "") + '" name="' + nome + '" type="' + tipo + '" value="' + esc(valor == null ? "" : valor) + '"' +
+          '<label for="' + id + '">' + esc(rotulo) + "</label>" +
+          '<input id="' + id + '" name="' + nome + '" type="' + tipo + '" value="' + esc(valor == null ? "" : valor) + '"' +
             (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : "") +
             (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : "") +
             (opts.inputmode ? ' inputmode="' + opts.inputmode + '"' : "") +
@@ -1488,20 +1588,22 @@
       }
       function campoSelect(nome, rotulo, valor, opcoes, opts){
         opts = opts || {};
+        var id = idCampo(nome, opts);
         var html = opcoes.map(function(o){
           return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor == null ? "" : valor) ? " selected" : "") + ">" + esc(o[1]) + "</option>";
         }).join("");
         return '<div class="cliente-field' + (opts.full ? " full" : "") + '">' +
-          '<label for="f-' + nome + '">' + esc(rotulo) + "</label>" +
-          '<select id="f-' + nome + '" name="' + nome + '"' + (opts.required ? " required" : "") + ">" + html + "</select>" +
+          '<label for="' + id + '">' + esc(rotulo) + "</label>" +
+          '<select id="' + id + '" name="' + nome + '"' + (opts.required ? " required" : "") + ">" + html + "</select>" +
           (opts.hint ? '<span class="hint">' + esc(opts.hint) + "</span>" : "") +
         "</div>";
       }
       function campoTexto(nome, rotulo, valor, opts){
         opts = opts || {};
+        var id = idCampo(nome, opts);
         return '<div class="cliente-field full">' +
-          '<label for="f-' + nome + '">' + esc(rotulo) + "</label>" +
-          '<textarea id="f-' + nome + '" name="' + nome + '"' +
+          '<label for="' + id + '">' + esc(rotulo) + "</label>" +
+          '<textarea id="' + id + '" name="' + nome + '"' +
             (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : "") + ">" +
             esc(valor == null ? "" : valor) + "</textarea>" +
           (opts.hint ? '<span class="hint">' + esc(opts.hint) + "</span>" : "") +
@@ -1529,6 +1631,84 @@
       }
       function vazio(texto){ return '<div class="empty">' + esc(texto) + "</div>"; }
 
+      /* ---------- dados bancários do cliente ----------
+         Ficha estruturada gravada nas colunas banco, agencia, conta,
+         tipo_conta, titular_conta, cpf_titular_conta e chave_pix da
+         tabela clientes. O administrador edita na aba Clientes; o
+         cliente vê e atualiza os próprios dados em Meus dados.
+         Cadastros anteriores, nos campos livres dados_bancarios/pix,
+         aparecem como referência e a chave antiga já vem preenchida
+         no campo novo, para não se perder na migração. */
+      function valorTipoConta(v){
+        var t = String(v || "").toLowerCase();
+        if (t.indexOf("poupan") > -1) return "poupanca";
+        if (t.indexOf("corrent") > -1) return "corrente";
+        return "";
+      }
+      function rotuloTipoConta(v){
+        var t = valorTipoConta(v);
+        return t === "poupanca" ? "Conta poupança"
+             : t === "corrente" ? "Conta corrente" : "";
+      }
+      function camposBancariosHTML(r){
+        r = r || {};
+        var legado = [];
+        if (r.dados_bancarios) legado.push(r.dados_bancarios);
+        if (r.pix && !r.chave_pix) legado.push("Chave Pix anterior: " + r.pix);
+        return '<div class="form-subhead"><h4>Dados bancários</h4>' +
+          "<p>Banco, agência, conta e titular para recebimentos e repasses, além da chave Pix. " +
+          "Preencha a conta completa ou deixe os campos da conta em branco e informe só a chave Pix.</p>" +
+          (legado.length
+            ? '<p class="legacy">Cadastro anterior: ' + esc(legado.join(" · ")) +
+              ". Confira e complete nos campos abaixo.</p>"
+            : "") +
+          "</div>" +
+          campo("banco", "Banco", r.banco,
+                { placeholder: "Ex.: Banco do Brasil, Itaú, Nubank", autocomplete: "off" }) +
+          campo("agencia", "Agência", r.agencia,
+                { placeholder: "Ex.: 1234-5", inputmode: "numeric", autocomplete: "off" }) +
+          campo("conta", "Conta", r.conta,
+                { placeholder: "Ex.: 12345-6", inputmode: "numeric", autocomplete: "off" }) +
+          campoSelect("tipo_conta", "Tipo de conta", valorTipoConta(r.tipo_conta),
+                [["", "Selecione"], ["corrente", "Conta corrente"],
+                 ["poupanca", "Conta poupança"]], {}) +
+          campo("titular_conta", "Titular da conta", r.titular_conta,
+                { placeholder: "Nome completo do titular", autocomplete: "off" }) +
+          campo("cpf_titular_conta", "CPF do titular", r.cpf_titular_conta,
+                { placeholder: "000.000.000-00", inputmode: "numeric", autocomplete: "off",
+                  hint: "CPF do titular da conta (CNPJ, se o titular for empresa)." }) +
+          campo("chave_pix", "Chave Pix", r.chave_pix || r.pix,
+                { placeholder: "CPF, e-mail, telefone ou chave aleatória",
+                  autocomplete: "off", full: true });
+      }
+      function registroBancario(d){
+        return limpar(d, ["banco", "agencia", "conta", "tipo_conta",
+                          "titular_conta", "cpf_titular_conta", "chave_pix"]);
+      }
+      function erroDadosBancarios(d){
+        var temConta = !!(d.banco || d.agencia || d.conta || d.tipo_conta ||
+                          d.titular_conta || d.cpf_titular_conta);
+        if (temConta && !(d.banco && d.agencia && d.conta && d.tipo_conta && d.titular_conta))
+          return "Complete os dados bancários: banco, agência, conta, tipo de conta (corrente ou poupança) e titular. " +
+                 "Se preferir informar só a chave Pix, deixe os campos da conta em branco.";
+        if (d.cpf_titular_conta && [11, 14].indexOf(digitos(d.cpf_titular_conta).length) === -1)
+          return "Confira o CPF do titular da conta: são 11 dígitos (14, se for CNPJ).";
+        return "";
+      }
+      function resumoBancario(c){
+        var partes = [];
+        if (c.banco) partes.push(c.banco);
+        var tipo = rotuloTipoConta(c.tipo_conta);
+        if (tipo) partes.push(tipo.toLowerCase());
+        if (c.agencia) partes.push("agência " + c.agencia);
+        if (c.conta) partes.push("conta " + c.conta);
+        if (c.titular_conta) partes.push("titular " + c.titular_conta);
+        var chave = c.chave_pix || c.pix;
+        if (chave) partes.push("Pix " + chave);
+        if (!partes.length && c.dados_bancarios) partes.push(c.dados_bancarios);
+        return partes.join(" · ");
+      }
+
       /* ---------- referências ---------- */
       function clientePorId(id){
         return estado.dados.clientes.filter(function(c){ return c.id === id; })[0] || null;
@@ -1543,7 +1723,16 @@
         return estado.admin && c ? base + " — " + c.nome : base;
       }
       function opcoesClientes(){
-        return estado.dados.clientes.map(function(c){ return [c.id, c.nome]; });
+        return estado.dados.clientes.map(function(c){
+          var n = numeroCliente(c);
+          return [c.id, (n ? "Nº " + n + " — " : "") + c.nome];
+        });
+      }
+      function opcoesProcessosDoCliente(clienteId){
+        return [["", "Sem processo vinculado"]].concat(
+          estado.dados.processos
+            .filter(function(pr){ return !clienteId || pr.cliente_id === clienteId; })
+            .map(function(pr){ return [pr.id, rotuloProcesso(pr)]; }));
       }
       function opcoesProcessos(){
         return estado.dados.processos.map(function(p){ return [p.id, rotuloProcesso(p)]; });
@@ -1552,6 +1741,162 @@
         var id = estado.editando[entidade];
         if (!id) return null;
         return estado.dados[entidade].filter(function(r){ return r.id === id; })[0] || null;
+      }
+
+
+      /* ---------- numeração de clientes ----------
+         Nathalia é a cliente número 1. Os demais começam em 250 e vão
+         até 5000: cadastro novo recebe automaticamente o próximo
+         número a partir de 250, sem repetir, gravado em
+         numero_cliente na tabela clientes. */
+      function semAcento(v){
+        return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+      function ehNathalia(c){
+        return !!c && semAcento(c.nome).trim().split(/\s+/)[0] === "nathalia";
+      }
+      function numeroCliente(c){
+        if (!c) return null;
+        var n = parseInt(c.numero_cliente, 10);
+        if (!isNaN(n) && n > 0) return n;
+        if (ehNathalia(c)) return 1;
+        return null;
+      }
+      function rotuloNumeroCliente(c){
+        var n = numeroCliente(c);
+        return n ? "Cliente nº " + n : "";
+      }
+      function proximoNumeroCliente(){
+        var maior = 249;
+        estado.dados.clientes.forEach(function(c){
+          var n = numeroCliente(c);
+          if (n && n >= 250 && n > maior) maior = n;
+        });
+        return maior + 1 <= 5000 ? maior + 1 : null;
+      }
+
+      /* ---------- vínculos cliente / processo ---------- */
+      function processosDoCliente(clienteId){
+        return estado.dados.processos.filter(function(pr){ return pr.cliente_id === clienteId; });
+      }
+      function andamentosDoProcesso(processoId){
+        return estado.dados.andamentos.filter(function(a){ return a.processo_id === processoId; });
+      }
+      function prazosDoProcesso(processoId){
+        return estado.dados.prazos.filter(function(pz){ return pz.processo_id === processoId; });
+      }
+      function documentosDoProcesso(processoId){
+        return estado.dados.documentos.filter(function(doc){ return doc.processo_id === processoId; });
+      }
+      function contratosDoCliente(clienteId){
+        return estado.dados.contratos.filter(function(ct){ return ct.cliente_id === clienteId; });
+      }
+      function contratosDoProcesso(processoId){
+        return estado.dados.contratos.filter(function(ct){ return ct.processo_id === processoId; });
+      }
+      function custasDoCliente(clienteId){
+        return estado.dados.custas.filter(function(cu){ return cu.cliente_id === clienteId; });
+      }
+      function custasDoProcesso(processoId){
+        return estado.dados.custas.filter(function(cu){ return cu.processo_id === processoId; });
+      }
+      function ehDecisao(doc){
+        return doc && (doc.tipo === "sentenca" || doc.tipo === "acordao");
+      }
+      function decisoesDoProcesso(processoId){
+        return documentosDoProcesso(processoId).filter(ehDecisao);
+      }
+
+      /* ---------- arquivos no bucket documentos ----------
+         Contrato assinado, sentença, acórdão e comprovante de custas
+         ficam no bucket privado "documentos" do Supabase, no caminho
+         <cliente_id>/<categoria>/<registro_id>/<arquivo>. O download
+         usa endereço assinado temporário; as regras do bucket devem
+         liberar o administrador e, ao cliente, somente os arquivos
+         de sentença/acórdão indexados na ficha dele. */
+      var BUCKET_DOCUMENTOS = "documentos";
+      var TAMANHO_MAX_ARQUIVO = 20 * 1024 * 1024;
+      function campoArquivo(nome, rotulo, nomeAtual, hint){
+        var id = idCampo(nome, {});
+        return '<div class="cliente-field full"><label for="' + id + '">' + esc(rotulo) + "</label>" +
+          '<input id="' + id + '" name="' + nome + '" type="file" ' +
+            'accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.odt" />' +
+          '<span class="hint">' + esc(hint ||
+            (nomeAtual
+              ? "Arquivo atual: " + nomeAtual + ". Envie outro somente para substituir."
+              : "PDF, imagem ou documento de até 20 MB.")) + "</span></div>";
+      }
+      function arquivoDoForm(d, nome){
+        var f = d[nome];
+        return f && typeof f === "object" && f.size > 0 ? f : null;
+      }
+      function erroArquivo(f){
+        if (!f) return "";
+        if (f.size > TAMANHO_MAX_ARQUIVO)
+          return "Arquivo grande demais: o limite é de 20 MB. Reduza o arquivo e tente novamente.";
+        if (!/\.(pdf|jpg|jpeg|png|doc|docx|odt)$/i.test(f.name || ""))
+          return "Formato não aceito. Envie PDF, imagem (JPG/PNG) ou documento (DOC/DOCX/ODT).";
+        return "";
+      }
+      function nomeArquivoSeguro(nome){
+        var limpo = semAcento(nome).replace(/[^a-z0-9._-]+/g, "-")
+          .replace(/^-+|-+$/g, "").slice(-120);
+        return limpo || "arquivo.pdf";
+      }
+      function enviarArquivo(clienteId, categoria, registroId, arquivo){
+        var caminho = clienteId + "/" + categoria + "/" + registroId + "/" +
+          Date.now() + "-" + nomeArquivoSeguro(arquivo.name);
+        return sb.storage.from(BUCKET_DOCUMENTOS)
+          .upload(caminho, arquivo, { upsert: false, contentType: arquivo.type || undefined })
+          .then(function(res){
+            if (res.error) throw res.error;
+            return caminho;
+          });
+      }
+      function removerArquivo(caminho){
+        if (!caminho || !sb) return Promise.resolve();
+        return sb.storage.from(BUCKET_DOCUMENTOS).remove([caminho])
+          .then(function(){}, function(){});
+      }
+      function botaoDownload(caminho, nome, rotulo){
+        if (!caminho) return "";
+        return '<button class="btn btn-ghost btn-small" type="button" data-action="baixar-arquivo" ' +
+          'data-caminho="' + esc(caminho) + '" data-nome="' + esc(nome || "arquivo") + '">' +
+          esc(rotulo || "Baixar arquivo") + "</button>";
+      }
+      function baixarArquivo(caminho, nome, botao){
+        /* cliente só baixa arquivo indexado na própria ficha */
+        if (!estado.admin) {
+          var meu = estado.dados.documentos.some(function(doc){
+            return doc.arquivo_path === caminho;
+          });
+          if (!meu) {
+            setMsg("erro", "Este arquivo não está disponível na sua área.");
+            render(); return;
+          }
+        }
+        comBotao(botao, sb.storage.from(BUCKET_DOCUMENTOS)
+          .createSignedUrl(caminho, 300, { download: nome || true })
+          .then(function(res){
+            if (res.error) throw res.error;
+            return res.data.signedUrl;
+          }))
+        .then(function(url){
+          var a = document.createElement("a");
+          a.href = url; a.target = "_blank"; a.rel = "noopener";
+          if (nome) a.download = nome;
+          document.body.appendChild(a); a.click(); a.remove();
+        })
+        .catch(function(e){
+          setMsg("erro", "Não foi possível baixar o arquivo: " + traduzirErro(e));
+          render();
+        });
+      }
+      function ehErroSchema(e){
+        var baixo = String((e && e.message) || e || "").toLowerCase();
+        return baixo.indexOf("could not find") > -1 ||
+               baixo.indexOf("does not exist") > -1 ||
+               baixo.indexOf("schema cache") > -1;
       }
 
       /* ---------- tela de acesso ---------- */
@@ -1570,7 +1915,8 @@
         html +=
           '<form id="form-login" novalidate>' +
             campo("login", "Login", estado.loginDigitado,
-                  { placeholder: "Seu login", autocomplete: "username", required: true }) +
+                  { placeholder: "Seu login", autocomplete: "username", required: true,
+                    idExato: "f-login" }) +
             campo("senha", "Senha", "",
                   { tipo: "password", placeholder: "Sua senha", autocomplete: "current-password", required: true }) +
             '<div class="login-actions">' +
@@ -1630,7 +1976,7 @@
           '<form id="form-recuperacao" novalidate>' +
             campo("nova_senha", "Nova senha", "",
                   { tipo: "password", placeholder: "Sua nova senha",
-                    autocomplete: "new-password", required: true,
+                    autocomplete: "new-password", required: true, idExato: "f-nova_senha",
                     hint: "Pelo menos 8 caracteres." }) +
             campo("confirma_senha", "Confirmar a nova senha", "",
                   { tipo: "password", placeholder: "Repita a nova senha",
@@ -1662,7 +2008,9 @@
         if (intro) intro.style.display = "none";
         var c = estado.meuCliente;
         var html = topoPainel(c
-          ? "Acesso de <b>" + esc(c.nome) + "</b> · login " + esc(loginDoEmail(c.email || estado.usuario.email))
+          ? "Acesso de <b>" + esc(c.nome) + "</b>" +
+            (rotuloNumeroCliente(c) ? " · " + esc(rotuloNumeroCliente(c)) : "") +
+            " · login " + esc(loginDoEmail(c.email || estado.usuario.email))
           : "Acesso de <b>" + esc(loginDoEmail(estado.usuario.email)) + "</b>");
         html += msgHTML();
         if (!c) {
@@ -1676,7 +2024,8 @@
         }
         /* honorários, cobrança e sucumbência são informação interna do
            escritório: não há aba nem dado disso na área do cliente */
-        var abas = [["dados", "Meus dados"], ["processos", "Processos"],
+        var abas = [["dados", "Meus dados"], ["processos", "Meus processos"],
+                    ["decisoes", "Sentenças e acórdãos"],
                     ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
                     ["documentos", "Documentos"],
                     ["mensagens", "Mensagens"], ["seguranca", "Senha"]];
@@ -1690,9 +2039,12 @@
         if (aba === "dados") {
           return "<h3>Meus dados</h3>" +
             "<p>Nome, CPF/CNPJ, RG e data de nascimento são dados de identificação e só podem ser alterados pelo escritório. " +
-            "Telefone, WhatsApp e endereço podem ser atualizados diretamente nesta página. O login de acesso é definido pelo escritório e a senha pode ser trocada na aba Senha.</p>" +
+            "Telefone, WhatsApp, endereço e dados bancários podem ser atualizados diretamente nesta página. O login de acesso é definido pelo escritório e a senha pode ser trocada na aba Senha.</p>" +
             '<form id="form-meus-dados" novalidate><div class="form-grid">' +
-              campo("nome", "Nome completo", c.nome, { disabled: true, full: true }) +
+              campo("numero_cliente", "Número do cliente",
+                    numeroCliente(c) ? String(numeroCliente(c)) : "A definir pelo escritório",
+                    { disabled: true, hint: "Seu número de cadastro no escritório." }) +
+              campo("nome", "Nome completo", c.nome, { disabled: true }) +
               campo("cpf_cnpj", "CPF/CNPJ", c.cpf_cnpj, { disabled: true }) +
               campo("rg", "RG", c.rg, { disabled: true }) +
               campo("data_nascimento", "Data de nascimento", c.data_nascimento ? fmtData(c.data_nascimento) : "", { disabled: true }) +
@@ -1705,56 +2057,108 @@
               campo("cidade", "Cidade", c.cidade, {}) +
               campo("uf", "UF", c.uf, { maxlength: 2 }) +
               campo("cep", "CEP", c.cep, { inputmode: "numeric", autocomplete: "postal-code" }) +
+              camposBancariosHTML(c) +
             "</div>" + '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Salvar alterações</button></div>' + "</form>";
         }
         if (aba === "processos") {
-          if (!d.processos.length) return "<h3>Processos</h3>" + vazio("Nenhum processo cadastrado até o momento.");
-          return "<h3>Processos</h3><div class=\"item-list\">" + d.processos.map(function(p){
-            return '<div class="item"><h5>' + esc(p.numero || p.objeto || "Processo") +
-              (p.status ? badge(p.status) : "") + "</h5>" +
-              (p.objeto && p.numero ? "<p>" + esc(p.objeto) + "</p>" : "") +
-              '<p class="meta">' +
-                (p.area ? "<b>Área:</b> " + esc(p.area) + "<br />" : "") +
-                (p.partes ? "<b>Partes:</b> " + esc(p.partes) + "<br />" : "") +
-                (p.tribunal ? "<b>Tribunal:</b> " + esc(p.tribunal) + (p.vara ? " · " + esc(p.vara) : "") : "") +
-              "</p></div>";
-          }).join("") + "</div>";
+          var escolhido = estado.processoClienteId
+            ? processoPorId(estado.processoClienteId) : null;
+          if (escolhido) return processoClienteHTML(escolhido);
+          if (!d.processos.length)
+            return "<h3>Meus processos</h3>" +
+              vazio("Nenhum processo cadastrado até o momento.");
+          return "<h3>Meus processos</h3>" +
+            "<p>" + (d.processos.length === 1
+              ? "Você tem 1 processo vinculado ao seu cadastro. Abra o processo para ver andamentos, prazos, documentos, sentença e acórdão."
+              : "Você tem " + d.processos.length + " processos vinculados ao seu cadastro. Abra cada processo para ver andamentos, prazos, documentos, sentença e acórdão.") + "</p>" +
+            '<div class="item-list">' + d.processos.map(function(pr){
+              var dec = decisoesDoProcesso(pr.id).length;
+              return '<div class="item processo-card"><h5>' +
+                esc(pr.numero || pr.objeto || "Processo") +
+                (pr.status ? badge(pr.status) : "") + "</h5>" +
+                (pr.objeto && pr.numero ? "<p>" + esc(pr.objeto) + "</p>" : "") +
+                '<p class="meta">' +
+                  (pr.area ? "<b>Área:</b> " + esc(pr.area) + "<br />" : "") +
+                  (pr.partes ? "<b>Partes:</b> " + esc(pr.partes) + "<br />" : "") +
+                  (pr.tribunal ? "<b>Tribunal:</b> " + esc(pr.tribunal) +
+                    (pr.vara ? " · " + esc(pr.vara) : "") : "") +
+                "</p>" +
+                '<div class="mini-stats">' +
+                  "<span><b>" + andamentosDoProcesso(pr.id).length + "</b> andamentos</span>" +
+                  "<span><b>" + prazosDoProcesso(pr.id).length + "</b> prazos/audiências</span>" +
+                  "<span><b>" + dec + "</b> " +
+                    (dec === 1 ? "sentença/acórdão" : "sentenças/acórdãos") + "</span>" +
+                "</div>" +
+                '<div class="item-actions"><button class="btn btn-gold btn-small" type="button" ' +
+                  'data-action="abrir-processo-cliente" data-id="' + pr.id + '">Abrir processo</button></div>' +
+              "</div>";
+            }).join("") + "</div>";
+        }
+        if (aba === "decisoes") {
+          return "<h3>Sentenças e acórdãos</h3>" +
+            "<p>Decisões disponibilizadas pelo escritório, organizadas por processo, " +
+            "para consulta e download.</p>" + decisoesClienteHTML();
         }
         if (aba === "andamentos") {
-          if (!d.andamentos.length) return "<h3>Andamentos</h3>" +
+          var listaA = estado.filtroProcessoCliente
+            ? d.andamentos.filter(function(a){
+                return a.processo_id === estado.filtroProcessoCliente; })
+            : d.andamentos;
+          var cabA = "<h3>Andamentos</h3>" +
             "<p>São exibidos os andamentos já examinados e aprovados pelo escritório.</p>" +
-            vazio("Nenhum andamento publicado até o momento.");
-          return "<h3>Andamentos</h3>" +
-            "<p>São exibidos os andamentos já examinados e aprovados pelo escritório.</p>" +
-            '<div class="item-list">' + d.andamentos.map(function(a){
-              var p = processoPorId(a.processo_id);
-              return '<div class="item"><h5>' + esc(a.titulo) + badge(TIPOS_ANDAMENTO[a.tipo] || a.tipo || "Andamento") + "</h5>" +
+            filtroProcessoClienteHTML();
+          if (!listaA.length)
+            return cabA + vazio("Nenhum andamento publicado até o momento.");
+          return cabA + '<div class="item-list">' + listaA.map(function(a){
+              var pr = processoPorId(a.processo_id);
+              return '<div class="item"><h5>' + esc(a.titulo) +
+                badge(TIPOS_ANDAMENTO[a.tipo] || a.tipo || "Andamento") + "</h5>" +
                 (a.descricao ? "<p>" + esc(a.descricao) + "</p>" : "") +
                 '<p class="meta"><b>Data:</b> ' + fmtData(a.data) +
-                (p ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(p)) : "") + "</p></div>";
+                (pr ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(pr)) : "") +
+                "</p></div>";
             }).join("") + "</div>";
         }
         if (aba === "prazos") {
-          if (!d.prazos.length) return "<h3>Prazos e audiências</h3>" + vazio("Nenhum prazo ou audiência registrado até o momento.");
-          return "<h3>Prazos e audiências</h3><div class=\"item-list\">" + d.prazos.map(function(pz){
-            var p = processoPorId(pz.processo_id);
+          var listaPz = estado.filtroProcessoCliente
+            ? d.prazos.filter(function(pz){
+                return pz.processo_id === estado.filtroProcessoCliente; })
+            : d.prazos;
+          var cabPz = "<h3>Prazos e audiências</h3>" + filtroProcessoClienteHTML();
+          if (!listaPz.length)
+            return cabPz + vazio("Nenhum prazo ou audiência registrado até o momento.");
+          return cabPz + '<div class="item-list">' + listaPz.map(function(pz){
+            var pr = processoPorId(pz.processo_id);
             return '<div class="item"><h5>' + esc(pz.descricao) +
-              badge(pz.tipo === "audiencia" ? "Audiência" : "Prazo", pz.tipo === "audiencia" ? "ok" : "") + "</h5>" +
+              badge(pz.tipo === "audiencia" ? "Audiência" : "Prazo",
+                    pz.tipo === "audiencia" ? "ok" : "") + "</h5>" +
               '<p class="meta"><b>Data e hora:</b> ' + fmtDataHora(pz.data_hora) +
               (pz.local ? "<br /><b>Local:</b> " + esc(pz.local) : "") +
-              (p ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(p)) : "") + "</p></div>";
+              (pr ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(pr)) : "") +
+              "</p></div>";
           }).join("") + "</div>";
         }
         if (aba === "documentos") {
-          if (!d.documentos.length) return "<h3>Documentos</h3>" + vazio("Nenhum documento registrado até o momento.");
+          var comuns = d.documentos.filter(function(doc){ return !ehDecisao(doc); });
+          if (!comuns.length) return "<h3>Documentos</h3>" +
+            vazio("Nenhum documento registrado até o momento.");
           return "<h3>Documentos</h3>" +
-            "<p>Controle dos documentos solicitados e recebidos pelo escritório.</p>" +
-            '<div class="item-list">' + d.documentos.map(function(doc){
-              var p = doc.processo_id ? processoPorId(doc.processo_id) : null;
-              var recebido = doc.status === "recebido" || doc.status === "analisado";
+            "<p>Controle dos documentos solicitados e recebidos pelo escritório. " +
+            "Sentença e acórdão ficam na aba própria, organizados por processo.</p>" +
+            '<div class="item-list">' + comuns.map(function(doc){
+              var pr = doc.processo_id ? processoPorId(doc.processo_id) : null;
+              var recebido = doc.status === "recebido" || doc.status === "analisado" ||
+                             doc.status === "disponivel";
               return '<div class="item"><h5>' + esc(doc.nome) +
                 badge(doc.status || "pendente", recebido ? "ok" : "pendente") + "</h5>" +
-                (p ? '<p class="meta"><b>Processo:</b> ' + esc(rotuloProcesso(p)) + "</p>" : "") + "</div>";
+                (doc.descricao ? "<p>" + esc(doc.descricao) + "</p>" : "") +
+                (pr ? '<p class="meta"><b>Processo:</b> ' + esc(rotuloProcesso(pr)) + "</p>" : "") +
+                (doc.arquivo_path
+                  ? '<div class="item-actions">' +
+                    botaoDownload(doc.arquivo_path, doc.arquivo_nome || doc.nome,
+                                  "Baixar documento") + "</div>"
+                  : "") +
+              "</div>";
             }).join("") + "</div>";
         }
         if (aba === "mensagens") {
@@ -1788,6 +2192,115 @@
         return "";
       }
 
+
+      function filtroProcessoClienteHTML(){
+        if (estado.dados.processos.length < 2) return "";
+        var opcoes = [["", "Todos os meus processos"]].concat(
+          estado.dados.processos.map(function(pr){
+            return [pr.id, pr.numero || pr.objeto || "Processo"];
+          }));
+        return '<div class="cliente-field search-row">' +
+          '<label for="filtro-processo-cliente">Processo</label>' +
+          '<select id="filtro-processo-cliente">' + opcoes.map(function(o){
+            return '<option value="' + esc(o[0]) + '"' +
+              (String(o[0]) === String(estado.filtroProcessoCliente) ? " selected" : "") +
+              ">" + esc(o[1]) + "</option>";
+          }).join("") + "</select></div>";
+      }
+      function decisaoClienteHTML(doc){
+        var rotulo = TIPOS_DOCUMENTO[doc.tipo] || "Decisão";
+        return '<div class="item processo-card"><h5>' + esc(doc.nome || rotulo) +
+          badge(rotulo, "ok") + "</h5>" +
+          (doc.descricao ? "<p>" + esc(doc.descricao) + "</p>" : "") +
+          '<p class="meta">' +
+            (doc.data_decisao ? "<b>Data da decisão:</b> " + fmtData(doc.data_decisao) + "<br />" : "") +
+            (doc.arquivo_nome ? "<b>Arquivo:</b> " + esc(doc.arquivo_nome) : "") +
+          "</p>" +
+          (doc.arquivo_path
+            ? '<div class="item-actions">' +
+              botaoDownload(doc.arquivo_path, doc.arquivo_nome || doc.nome,
+                            "Baixar " + rotulo.toLowerCase()) + "</div>"
+            : '<p class="meta">Arquivo ainda não disponibilizado pelo escritório.</p>') +
+        "</div>";
+      }
+      function decisoesClienteHTML(){
+        var decisoes = estado.dados.documentos.filter(ehDecisao);
+        if (!decisoes.length)
+          return vazio("Nenhuma sentença ou acórdão disponibilizado até o momento.");
+        var html = "";
+        estado.dados.processos.forEach(function(pr){
+          var doProcesso = decisoes.filter(function(doc){ return doc.processo_id === pr.id; });
+          if (!doProcesso.length) return;
+          html += '<div class="grupo-decisao"><h4>' +
+            esc(pr.numero || pr.objeto || "Processo") + "</h4>" +
+            '<div class="item-list">' + doProcesso.map(decisaoClienteHTML).join("") + "</div></div>";
+        });
+        var semProcesso = decisoes.filter(function(doc){
+          return !doc.processo_id || !processoPorId(doc.processo_id);
+        });
+        if (semProcesso.length)
+          html += '<div class="grupo-decisao"><h4>Sem processo vinculado</h4>' +
+            '<div class="item-list">' + semProcesso.map(decisaoClienteHTML).join("") + "</div></div>";
+        return html;
+      }
+      function processoClienteHTML(pr){
+        var andamentos = andamentosDoProcesso(pr.id);
+        var prazos = prazosDoProcesso(pr.id);
+        var documentos = documentosDoProcesso(pr.id).filter(function(doc){
+          return !ehDecisao(doc);
+        });
+        var decisoes = decisoesDoProcesso(pr.id);
+        return '<div class="detalhe-topo"><div><h3>' +
+            esc(pr.numero || pr.objeto || "Processo") +
+            (pr.status ? badge(pr.status) : "") + "</h3>" +
+            (pr.objeto && pr.numero ? "<p>" + esc(pr.objeto) + "</p>" : "") + "</div>" +
+            '<button class="btn btn-ghost btn-small" type="button" ' +
+              'data-action="voltar-processos-cliente">← Meus processos</button></div>' +
+          '<p class="meta" style="color:var(--muted)">' +
+            (pr.area ? "<b>Área:</b> " + esc(pr.area) + "<br />" : "") +
+            (pr.partes ? "<b>Partes:</b> " + esc(pr.partes) + "<br />" : "") +
+            (pr.tribunal ? "<b>Tribunal:</b> " + esc(pr.tribunal) +
+              (pr.vara ? " · " + esc(pr.vara) : "") : "") +
+          "</p>" +
+          "<h4>Sentença e acórdão deste processo</h4>" +
+          (decisoes.length
+            ? '<div class="item-list">' + decisoes.map(decisaoClienteHTML).join("") + "</div>"
+            : vazio("Nenhuma sentença ou acórdão disponibilizado neste processo até o momento.")) +
+          "<h4>Andamentos</h4>" +
+          (andamentos.length
+            ? '<div class="item-list">' + andamentos.map(function(a){
+                return '<div class="item"><h5>' + esc(a.titulo) +
+                  badge(TIPOS_ANDAMENTO[a.tipo] || a.tipo || "Andamento") + "</h5>" +
+                  (a.descricao ? "<p>" + esc(a.descricao) + "</p>" : "") +
+                  '<p class="meta"><b>Data:</b> ' + fmtData(a.data) + "</p></div>";
+              }).join("") + "</div>"
+            : vazio("Nenhum andamento publicado neste processo até o momento.")) +
+          "<h4>Prazos e audiências</h4>" +
+          (prazos.length
+            ? '<div class="item-list">' + prazos.map(function(pz){
+                return '<div class="item"><h5>' + esc(pz.descricao) +
+                  badge(pz.tipo === "audiencia" ? "Audiência" : "Prazo",
+                        pz.tipo === "audiencia" ? "ok" : "") + "</h5>" +
+                  '<p class="meta"><b>Data e hora:</b> ' + fmtDataHora(pz.data_hora) +
+                  (pz.local ? "<br /><b>Local:</b> " + esc(pz.local) : "") + "</p></div>";
+              }).join("") + "</div>"
+            : vazio("Nenhum prazo ou audiência registrado neste processo.")) +
+          "<h4>Documentos</h4>" +
+          (documentos.length
+            ? '<div class="item-list">' + documentos.map(function(doc){
+                var recebido = doc.status === "recebido" || doc.status === "analisado" ||
+                               doc.status === "disponivel";
+                return '<div class="item"><h5>' + esc(doc.nome) +
+                  badge(doc.status || "pendente", recebido ? "ok" : "pendente") + "</h5>" +
+                  (doc.arquivo_path
+                    ? '<div class="item-actions">' +
+                      botaoDownload(doc.arquivo_path, doc.arquivo_nome || doc.nome,
+                                    "Baixar documento") + "</div>"
+                    : "") + "</div>";
+              }).join("") + "</div>"
+            : vazio("Nenhum documento registrado neste processo."));
+      }
+
       /* ---------- painel do administrador ---------- */
       function renderAdmin(){
         card.classList.add("wide");
@@ -1807,8 +2320,8 @@
         "</div>";
         var abas = [["clientes", "Clientes"], ["processos", "Processos"],
                     ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
-                    ["documentos", "Documentos"], ["contratos", "Contrato e pagamentos"],
-                    ["honorarios", "Honorários"],
+                    ["documentos", "Documentos e decisões"],
+                    ["financeiro", "Controle financeiro"],
                     ["mensagens", "Mensagens"], ["newsletter", "Newsletter"],
                     ["seguranca", "Acesso do escritório"]];
         html += abasHTML(abas, estado.abaAdmin, "aba-admin");
@@ -1817,21 +2330,234 @@
       }
 
       function listaClientesHTML(){
-        var busca = estado.buscaCliente.toLowerCase();
+        var busca = semAcento(estado.buscaCliente).trim();
         var lista = estado.dados.clientes.filter(function(c){
-          return !busca || (c.nome + " " + loginDoEmail(c.email) + " " + (c.cpf_cnpj || "")).toLowerCase().indexOf(busca) > -1;
+          if (!busca) return true;
+          var n = numeroCliente(c);
+          var texto = semAcento(c.nome + " " + loginDoEmail(c.email) + " " +
+            (c.cpf_cnpj || "") + " " + (n ? n + " numero " + n + " cliente " + n : ""));
+          return texto.indexOf(busca) > -1 ||
+                 (n && String(n) === busca.replace(/\D/g, "") && /\d/.test(busca));
         });
         if (!lista.length) return vazio("Nenhum cliente encontrado.");
         return '<div class="item-list">' + lista.map(function(c){
+          var procs = processosDoCliente(c.id).length;
           return '<div class="item"><h5>' + esc(c.nome) +
-            badge(c.auth_user_id ? "acesso criado" : "sem acesso criado", c.auth_user_id ? "ok" : "pendente") + "</h5>" +
+            (numeroCliente(c) ? badge("Cliente nº " + numeroCliente(c), "ok") : "") +
+            badge(c.auth_user_id ? "acesso criado" : "sem acesso criado",
+                  c.auth_user_id ? "ok" : "pendente") + "</h5>" +
             '<p class="meta">' +
               (c.cpf_cnpj ? "<b>CPF/CNPJ:</b> " + esc(c.cpf_cnpj) + "<br />" : "") +
               (c.email ? "<b>Login:</b> " + esc(loginDoEmail(c.email)) + "<br />" : "") +
               (c.whatsapp || c.telefone ? "<b>WhatsApp/telefone:</b> " + esc(c.whatsapp || c.telefone) + "<br />" : "") +
-              (c.cidade ? "<b>Cidade:</b> " + esc(c.cidade) + (c.uf ? "/" + esc(c.uf) : "") : "") +
-            "</p>" + acoesItem("clientes", c.id) + "</div>";
+              (c.cidade ? "<b>Cidade:</b> " + esc(c.cidade) + (c.uf ? "/" + esc(c.uf) : "") + "<br />" : "") +
+              "<b>Processos vinculados:</b> " + procs +
+              (resumoBancario(c) ? "<br /><b>Dados bancários:</b> " + esc(resumoBancario(c)) : "") +
+            "</p>" +
+            '<div class="item-actions">' +
+              '<button class="btn btn-gold btn-small" type="button" data-action="abrir-cliente" data-id="' + c.id + '">Abrir ficha do cliente</button>' +
+            "</div>" + acoesItem("clientes", c.id) + "</div>";
         }).join("") + "</div>";
+      }
+
+      /* ---------- ficha completa do cliente (administrador) ----------
+         Ao entrar num cliente, tudo dele num lugar só: dados, 1 ou
+         mais processos vinculados e, em cada processo, andamentos,
+         prazos, documentos, decisões, financeiro e custas. */
+      function resumoFinanceiroCliente(clienteId){
+        var resumos = contratosDoCliente(clienteId).map(resumoContrato);
+        var t = { contratado: 0, pago: 0, aberto: 0, vencido: 0 };
+        resumos.forEach(function(res){
+          t.contratado += res.contratado; t.pago += res.pago;
+          t.aberto += res.aberto; t.vencido += res.vencido;
+        });
+        return t;
+      }
+      function resumoCustasLista(lista){
+        var t = { total: 0, pago: 0, pendente: 0, vencido: 0 };
+        lista.forEach(function(cu){
+          var v = num(cu.valor), sit = situacaoCusta(cu);
+          t.total += v;
+          if (sit === "pago") t.pago += v;
+          else if (sit === "vencido") { t.vencido += v; t.pendente += v; }
+          else if (sit === "pendente") t.pendente += v;
+        });
+        return t;
+      }
+      function botoesIrAdmin(clienteId, processoId){
+        return '<div class="item-actions">' +
+          '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="andamentos" data-cliente="' + clienteId + '" data-processo="' + (processoId || "") + '">Registrar andamento</button>' +
+          '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="prazos" data-cliente="' + clienteId + '" data-processo="' + (processoId || "") + '">Prazo / audiência</button>' +
+          '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="documentos" data-cliente="' + clienteId + '" data-processo="' + (processoId || "") + '" data-tipo-doc="sentenca">Sentença / acórdão</button>' +
+          '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="financeiro" data-cliente="' + clienteId + '" data-processo="' + (processoId || "") + '">Financeiro e custas</button>' +
+        "</div>";
+      }
+      function secaoClienteDetalhe(){
+        var c = clientePorId(estado.clienteDetalheId);
+        if (!c) return "<h3>Cliente</h3>" + vazio("Cliente não encontrado. Volte à lista de clientes.");
+        var procs = processosDoCliente(c.id);
+        var fin = resumoFinanceiroCliente(c.id);
+        var custas = resumoCustasLista(custasDoCliente(c.id));
+        var pendentes = estado.dados.andamentos.filter(function(a){
+          var pr = processoPorId(a.processo_id);
+          return pr && pr.cliente_id === c.id && !a.aprovado;
+        }).length;
+        var html = '<div class="detalhe-topo"><div><h3>' + esc(c.nome) +
+            (numeroCliente(c) ? badge("Cliente nº " + numeroCliente(c), "ok") : "") +
+            badge(c.auth_user_id ? "acesso criado" : "sem acesso criado",
+                  c.auth_user_id ? "ok" : "pendente") + "</h3>" +
+            "<p>Ficha completa do cliente, com todos os processos vinculados.</p></div>" +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="voltar-clientes">← Clientes</button></div>' +
+          '<div class="stats">' +
+            '<div class="stat"><b>' + procs.length + "</b><span>Processos</span></div>" +
+            '<div class="stat"><b>' + pendentes + "</b><span>Andamentos pendentes</span></div>" +
+            '<div class="stat"><b>' + fmtValor(fin.aberto) + "</b><span>Honorários em aberto</span></div>" +
+            '<div class="stat"><b>' + fmtValor(custas.pendente) + "</b><span>Custas pendentes</span></div>" +
+          "</div>" +
+          '<div class="item"><h5>Dados do cliente</h5><p class="meta">' +
+            (numeroCliente(c) ? "<b>Número do cliente:</b> " + numeroCliente(c) + "<br />" : "") +
+            (c.cpf_cnpj ? "<b>CPF/CNPJ:</b> " + esc(c.cpf_cnpj) + "<br />" : "") +
+            (c.rg ? "<b>RG:</b> " + esc(c.rg) + "<br />" : "") +
+            (c.data_nascimento ? "<b>Nascimento:</b> " + fmtData(c.data_nascimento) + "<br />" : "") +
+            (c.estado_civil ? "<b>Estado civil:</b> " + esc(c.estado_civil) + "<br />" : "") +
+            (c.profissao ? "<b>Profissão:</b> " + esc(c.profissao) + "<br />" : "") +
+            (c.email ? "<b>Login:</b> " + esc(loginDoEmail(c.email)) + "<br />" : "") +
+            (c.telefone ? "<b>Telefone:</b> " + esc(c.telefone) + "<br />" : "") +
+            (c.whatsapp ? "<b>WhatsApp:</b> " + esc(c.whatsapp) + "<br />" : "") +
+            (c.telefone_contato ? "<b>Telefone de contato:</b> " + esc(c.telefone_contato) + "<br />" : "") +
+            (c.endereco ? "<b>Endereço:</b> " + esc(c.endereco) +
+              (c.cidade ? ", " + esc(c.cidade) + (c.uf ? "/" + esc(c.uf) : "") : "") +
+              (c.cep ? " · CEP " + esc(c.cep) : "") + "<br />" : "") +
+            (c.representante_legal ? "<b>Representante legal:</b> " + esc(c.representante_legal) + "<br />" : "") +
+            (c.contato_emergencia ? "<b>Contato de emergência:</b> " + esc(c.contato_emergencia) + "<br />" : "") +
+            (resumoBancario(c) ? "<b>Dados bancários:</b> " + esc(resumoBancario(c)) + "<br />" : "") +
+            (c.observacoes ? "<b>Observações internas:</b> " + esc(c.observacoes) : "") +
+          "</p>" +
+          '<div class="item-actions">' +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="editar" data-entidade="clientes" data-id="' + c.id + '">Editar ficha</button>' +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="processos" data-cliente="' + c.id + '">Novo processo para este cliente</button>' +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="financeiro" data-cliente="' + c.id + '">Controle financeiro</button>' +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="ir-admin" data-aba="mensagens" data-cliente="' + c.id + '">Mensagens</button>' +
+          "</div></div>" +
+          "<h4>Processos vinculados (" + procs.length + ")</h4>" +
+          (procs.length
+            ? '<div class="item-list">' + procs.map(function(pr){
+                var contratosPr = contratosDoProcesso(pr.id);
+                var abertoPr = contratosPr.map(resumoContrato).reduce(function(soma, res){
+                  return soma + res.aberto;
+                }, 0);
+                var custasPr = resumoCustasLista(custasDoProcesso(pr.id));
+                return '<div class="item processo-card"><h5>' +
+                  esc(pr.numero || pr.objeto || "Processo") +
+                  (pr.status ? badge(pr.status) : "") + "</h5>" +
+                  (pr.objeto && pr.numero ? "<p>" + esc(pr.objeto) + "</p>" : "") +
+                  '<p class="meta">' +
+                    (pr.area ? "<b>Área:</b> " + esc(pr.area) + "<br />" : "") +
+                    (pr.partes ? "<b>Partes:</b> " + esc(pr.partes) + "<br />" : "") +
+                    (pr.tribunal ? "<b>Tribunal:</b> " + esc(pr.tribunal) +
+                      (pr.vara ? " · " + esc(pr.vara) : "") : "") +
+                  "</p>" +
+                  '<div class="mini-stats">' +
+                    "<span><b>" + andamentosDoProcesso(pr.id).length + "</b> andamentos</span>" +
+                    "<span><b>" + prazosDoProcesso(pr.id).length + "</b> prazos/audiências</span>" +
+                    "<span><b>" + documentosDoProcesso(pr.id).length + "</b> documentos/decisões</span>" +
+                    "<span>Honorários em aberto <b>" + fmtValor(abertoPr) + "</b></span>" +
+                    "<span>Custas pendentes <b>" + fmtValor(custasPr.pendente) + "</b></span>" +
+                  "</div>" +
+                  '<div class="item-actions"><button class="btn btn-gold btn-small" type="button" ' +
+                    'data-action="abrir-processo-admin" data-id="' + pr.id + '">Abrir processo</button></div>' +
+                "</div>";
+              }).join("") + "</div>"
+            : vazio("Nenhum processo vinculado a este cliente até o momento.")) +
+          "<h4>Financeiro do cliente (interno)</h4>" +
+          '<div class="hon-valores">' +
+            '<div class="hon-valor"><b>' + fmtValor(fin.contratado) + "</b><span>Contratado</span></div>" +
+            '<div class="hon-valor"><b>' + fmtValor(fin.pago) + "</b><span>Pago</span></div>" +
+            '<div class="hon-valor"><b>' + fmtValor(fin.aberto) + "</b><span>Em aberto</span></div>" +
+            '<div class="hon-valor' + (fin.vencido > 0 ? " vencido" : "") + '"><b>' +
+              fmtValor(fin.vencido) + "</b><span>Vencido</span></div>" +
+          "</div>" +
+          (contratosDoCliente(c.id).length
+            ? '<div class="item-list">' + contratosDoCliente(c.id).map(function(ct){
+                return contratoResumoHTML(resumoContrato(ct), true);
+              }).join("") + "</div>"
+            : vazio("Nenhum contrato de honorários registrado para este cliente.")) +
+          "<h4>Custas e depósitos do cliente</h4>" +
+          (custasDoCliente(c.id).length
+            ? '<div class="item-list">' + custasDoCliente(c.id).map(function(cu){
+                return custaHTML(cu, true);
+              }).join("") + "</div>"
+            : vazio("Nenhuma custa ou depósito judicial registrado para este cliente."));
+        return html;
+      }
+      function secaoProcessoDetalhe(){
+        var pr = processoPorId(estado.processoDetalheId);
+        if (!pr) return "<h3>Processo</h3>" + vazio("Processo não encontrado.");
+        var c = clientePorId(pr.cliente_id);
+        var andamentos = andamentosDoProcesso(pr.id);
+        var prazos = prazosDoProcesso(pr.id);
+        var documentos = documentosDoProcesso(pr.id);
+        var contratos = contratosDoProcesso(pr.id);
+        var contratosSemProcesso = c
+          ? contratosDoCliente(c.id).filter(function(ct){ return !ct.processo_id; }) : [];
+        var custas = custasDoProcesso(pr.id);
+        return '<div class="detalhe-topo"><div><h3>' +
+            esc(pr.numero || pr.objeto || "Processo") +
+            (pr.status ? badge(pr.status) : "") + "</h3>" +
+            "<p>" + (c ? esc(c.nome) +
+              (numeroCliente(c) ? " · Cliente nº " + numeroCliente(c) : "") : "") + "</p></div>" +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="voltar-cliente-detalhe">← Ficha do cliente</button></div>' +
+          '<div class="item"><h5>Dados do processo</h5><p class="meta">' +
+            (pr.objeto ? "<b>Objeto:</b> " + esc(pr.objeto) + "<br />" : "") +
+            (pr.area ? "<b>Área:</b> " + esc(pr.area) + "<br />" : "") +
+            (pr.partes ? "<b>Partes:</b> " + esc(pr.partes) + "<br />" : "") +
+            (pr.tribunal ? "<b>Tribunal:</b> " + esc(pr.tribunal) +
+              (pr.vara ? " · " + esc(pr.vara) : "") : "") +
+          "</p>" +
+          '<div class="item-actions"><button class="btn btn-ghost btn-small" type="button" ' +
+            'data-action="editar" data-entidade="processos" data-id="' + pr.id + '">Editar processo</button></div>' +
+          botoesIrAdmin(pr.cliente_id, pr.id) + "</div>" +
+          "<h4>Andamentos (" + andamentos.length + ")</h4>" +
+          (andamentos.length
+            ? '<div class="item-list">' + andamentos.map(function(a){
+                return itemAndamentoAdmin(a, !a.aprovado);
+              }).join("") + "</div>"
+            : vazio("Nenhum andamento registrado neste processo.")) +
+          "<h4>Prazos e audiências (" + prazos.length + ")</h4>" +
+          (prazos.length
+            ? '<div class="item-list">' + prazos.map(function(pz){
+                return '<div class="item"><h5>' + esc(pz.descricao) +
+                  badge(pz.tipo === "audiencia" ? "Audiência" : "Prazo") + "</h5>" +
+                  '<p class="meta"><b>Data e hora:</b> ' + fmtDataHora(pz.data_hora) +
+                  (pz.local ? "<br /><b>Local:</b> " + esc(pz.local) : "") + "</p>" +
+                  acoesItem("prazos", pz.id) + "</div>";
+              }).join("") + "</div>"
+            : vazio("Nenhum prazo ou audiência registrado neste processo.")) +
+          "<h4>Documentos, sentença e acórdão (" + documentos.length + ")</h4>" +
+          (documentos.length
+            ? '<div class="item-list">' + documentos.map(function(doc){
+                return documentoAdminHTML(doc);
+              }).join("") + "</div>"
+            : vazio("Nenhum documento, sentença ou acórdão registrado neste processo.")) +
+          "<h4>Financeiro do processo (interno)</h4>" +
+          (contratos.length
+            ? '<div class="item-list">' + contratos.map(function(ct){
+                return contratoResumoHTML(resumoContrato(ct), true);
+              }).join("") + "</div>"
+            : vazio("Nenhum contrato vinculado a este processo.")) +
+          (contratosSemProcesso.length
+            ? '<p class="meta" style="color:var(--muted)">Este cliente também tem ' +
+              contratosSemProcesso.length +
+              (contratosSemProcesso.length === 1
+                ? " contrato sem processo vinculado, visível na ficha do cliente e no controle financeiro.</p>"
+                : " contratos sem processo vinculado, visíveis na ficha do cliente e no controle financeiro.</p>")
+            : "") +
+          "<h4>Custas e depósitos deste processo</h4>" +
+          (custas.length
+            ? '<div class="item-list">' + custas.map(function(cu){
+                return custaHTML(cu, true);
+              }).join("") + "</div>"
+            : vazio("Nenhuma custa ou depósito judicial registrado neste processo."));
       }
 
       /* ---------- newsletter (só administrador) ---------- */
@@ -1914,10 +2640,12 @@
         render();
       }
 
-      /* ---------- honorários: cobrança e sucumbência ----------
-         Informação interna do escritório, exclusiva do administrador:
-         esta seção só é montada no painel do administrador, não existe
-         na área do cliente e nada daqui entra em mensagem ao cliente. */
+      /* ---------- controle financeiro do escritório ----------
+         Contratos, pagamentos, honorários, cobrança, custas, depósitos
+         e projeção de sucumbência: informação interna do escritório,
+         exclusiva do administrador. Nada daqui é carregado na sessão
+         do cliente nem entra em mensagem para ele. Esta seção só é
+         montada no painel do administrador. */
       function hojeISO(){
         var dt = new Date();
         function pad(n){ return (n < 10 ? "0" : "") + n; }
@@ -1931,6 +2659,33 @@
         if (pg.pago_em) return "pago";
         if (pg.vencimento && String(pg.vencimento).slice(0, 10) < hojeISO()) return "vencido";
         return "aberto";
+      }
+      function modalidadesDoContrato(ct){
+        var lista = [];
+        if (ct.valor_inicio != null && ct.valor_inicio !== "")
+          lista.push(["inicio", fmtValor(ct.valor_inicio)]);
+        if (ct.valor_periodico != null && ct.valor_periodico !== "")
+          lista.push(["periodico", fmtValor(ct.valor_periodico) +
+            (ct.periodicidade ? " · " + ct.periodicidade : "")]);
+        if ((ct.valor_exito != null && ct.valor_exito !== "") ||
+            (ct.percentual_exito != null && ct.percentual_exito !== ""))
+          lista.push(["exito",
+            [ct.valor_exito != null && ct.valor_exito !== "" ? fmtValor(ct.valor_exito) : "",
+             ct.percentual_exito != null && ct.percentual_exito !== ""
+               ? fmtPercentual(ct.percentual_exito) : ""]
+              .filter(Boolean).join(" · ") +
+            (ct.exito_descricao ? " · " + ct.exito_descricao : "")]);
+        return lista;
+      }
+      function modalidadesHTML(ct){
+        var lista = modalidadesDoContrato(ct);
+        if (!lista.length)
+          return '<p class="meta" style="margin-top:10px">Modalidade não detalhada: ' +
+            "informe valor no início, mensal/periódico e/ou êxito ao editar o contrato.</p>";
+        return '<div class="modalidades">' + lista.map(function(m){
+          return '<span class="modalidade"><b>' + esc(MODALIDADES[m[0]]) + "</b>" +
+            esc(m[1]) + "</span>";
+        }).join("") + "</div>";
       }
       function resumoContrato(ct){
         var pags = estado.dados.pagamentos
@@ -1972,11 +2727,15 @@
       function textoBuscaContrato(res){
         var ct = res.contrato, c = clientePorId(ct.cliente_id);
         var p = ct.processo_id ? processoPorId(ct.processo_id) : null;
-        return ((c ? c.nome : "") + " " + (ct.descricao || "") + " " +
-                (p ? rotuloProcesso(p) + " " + (p.objeto || "") : "")).toLowerCase();
+        return semAcento((c ? c.nome + " " + (numeroCliente(c) || "") : "") + " " +
+                (ct.descricao || "") + " " +
+                modalidadesDoContrato(ct).map(function(m){
+                  return MODALIDADES[m[0]] + " " + m[1];
+                }).join(" ") + " " +
+                (p ? rotuloProcesso(p) + " " + (p.objeto || "") : ""));
       }
       function resumosFiltrados(){
-        var busca = estado.buscaHonorarios.trim().toLowerCase();
+        var busca = semAcento(estado.buscaHonorarios).trim();
         var filtro = estado.filtroHonorarios;
         return estado.dados.contratos.map(resumoContrato).filter(function(res){
           if (busca && textoBuscaContrato(res).indexOf(busca) === -1) return false;
@@ -2038,53 +2797,167 @@
           rotulo = "em aberto"; classe = "";
         }
         return '<div class="parcela"><span class="parcela-info">' +
-            esc(pg.descricao || "Parcela") + "<small>" + esc(detalhe) + "</small></span>" +
+            esc(pg.descricao || "Parcela") +
+            (pg.modalidade && MODALIDADES[pg.modalidade]
+              ? " · " + esc(MODALIDADES[pg.modalidade]) : "") +
+            (pg.forma_pagamento ? " · " + esc(pg.forma_pagamento) : "") +
+            "<small>" + esc(detalhe) + "</small></span>" +
             '<span class="parcela-valor">' + fmtValor(pg.valor) + "</span>" +
             badge(rotulo, classe) + "</div>";
       }
+      function contratoResumoHTML(res, comAcoes){
+        var ct = res.contrato, c = clientePorId(ct.cliente_id);
+        var pr = ct.processo_id ? processoPorId(ct.processo_id) : null;
+        var selo = res.qtdVencidas
+          ? badge(res.qtdVencidas + (res.qtdVencidas === 1 ? " parcela vencida" : " parcelas vencidas"), "pendente")
+          : res.quitado ? badge("quitado", "ok")
+          : res.semParcelas ? badge("sem parcelas", "pendente")
+          : badge("em aberto");
+        return '<div class="item"><h5>' + esc(c ? c.nome : "Cliente não identificado") +
+            (c && numeroCliente(c) ? badge("Nº " + numeroCliente(c)) : "") +
+            " — " + esc(ct.descricao || "Contrato de honorários") + selo + "</h5>" +
+          '<p class="meta">' +
+            (pr ? "<b>Processo:</b> " + esc(rotuloProcesso(pr)) + "<br />" : "") +
+            (ct.data_assinatura ? "<b>Assinado em:</b> " + fmtData(ct.data_assinatura) + "<br />" : "") +
+            (res.proximoVencimento
+              ? "<b>Próximo vencimento:</b> " + fmtData(res.proximoVencimento) + "<br />" : "") +
+            (res.aParcelar != null && Math.abs(res.aParcelar) > 0.005
+              ? "<b>" + (res.aParcelar > 0 ? "Ainda a parcelar" : "Parcelas acima do contratado") +
+                ":</b> " + fmtValor(Math.abs(res.aParcelar)) + "<br />" : "") +
+            "<b>Parcelas:</b> " + res.parcelas.length +
+            (res.parcelas.length
+              ? " (" + res.qtdPagas + (res.qtdPagas === 1 ? " paga" : " pagas") +
+                " · " + res.qtdAbertas + " em aberto)"
+              : "") +
+          "</p>" +
+          modalidadesHTML(ct) +
+          '<div class="hon-valores">' +
+            '<div class="hon-valor"><b>' + (res.temValor ? fmtValor(res.contratado) : "—") +
+              "</b><span>Contratado</span></div>" +
+            '<div class="hon-valor"><b>' + fmtValor(res.pago) + "</b><span>Pago</span></div>" +
+            '<div class="hon-valor"><b>' + fmtValor(res.aberto) + "</b><span>Em aberto</span></div>" +
+            '<div class="hon-valor' + (res.vencido > 0 ? " vencido" : "") + '"><b>' +
+              fmtValor(res.vencido) + "</b><span>Vencido</span></div>" +
+          "</div>" +
+          (res.parcelas.length
+            ? '<div class="parcela-lista">' + res.parcelas.map(parcelaHTML).join("") + "</div>"
+            : '<p class="meta" style="margin-top:10px">Sem parcelas registradas: lance as parcelas ' +
+              "das modalidades combinadas para acompanhar vencimentos e pagamentos.</p>") +
+          (ct.arquivo_path
+            ? '<div class="item-actions">' +
+              botaoDownload(ct.arquivo_path, ct.arquivo_nome || "contrato-assinado.pdf",
+                            "Baixar contrato assinado") + "</div>"
+            : '<p class="meta" style="margin-top:10px">Contrato assinado ainda não arquivado.</p>') +
+          (comAcoes ? acoesItem("contratos", ct.id) : "") +
+        "</div>";
+      }
       function listaHonorariosHTML(){
         if (!estado.dados.contratos.length)
-          return vazio("Nenhum contrato registrado. Registre o contrato e as parcelas na aba Contrato e pagamentos para acompanhar a cobrança aqui.");
+          return vazio("Nenhum contrato registrado. Registre o contrato, as modalidades e as parcelas abaixo para acompanhar a cobrança aqui.");
         var resumos = resumosFiltrados();
         if (!resumos.length)
           return vazio("Nenhum contrato encontrado para essa busca e esse filtro.");
         return '<div class="item-list">' + resumos.map(function(res){
-          var ct = res.contrato, c = clientePorId(ct.cliente_id);
-          var p = ct.processo_id ? processoPorId(ct.processo_id) : null;
-          var selo = res.qtdVencidas
-            ? badge(res.qtdVencidas + (res.qtdVencidas === 1 ? " parcela vencida" : " parcelas vencidas"), "pendente")
-            : res.quitado ? badge("quitado", "ok")
-            : res.semParcelas ? badge("sem parcelas", "pendente")
-            : badge("em aberto");
-          return '<div class="item"><h5>' + esc(c ? c.nome : "Cliente não identificado") +
-              " — " + esc(ct.descricao || "Contrato de honorários") + selo + "</h5>" +
-            '<p class="meta">' +
-              (p ? "<b>Processo:</b> " + esc(rotuloProcesso(p)) + "<br />" : "") +
-              (res.proximoVencimento
-                ? "<b>Próximo vencimento:</b> " + fmtData(res.proximoVencimento) + "<br />" : "") +
-              (res.aParcelar != null && Math.abs(res.aParcelar) > 0.005
-                ? "<b>" + (res.aParcelar > 0 ? "Ainda a parcelar" : "Parcelas acima do contratado") +
-                  ":</b> " + fmtValor(Math.abs(res.aParcelar)) + "<br />" : "") +
-              "<b>Parcelas:</b> " + res.parcelas.length +
-              (res.parcelas.length
-                ? " (" + res.qtdPagas + (res.qtdPagas === 1 ? " paga" : " pagas") +
-                  " · " + res.qtdAbertas + (res.qtdAbertas === 1 ? " em aberto" : " em aberto") + ")"
-                : "") +
-            "</p>" +
-            '<div class="hon-valores">' +
-              '<div class="hon-valor"><b>' + (res.temValor ? fmtValor(res.contratado) : "—") +
-                "</b><span>Contratado</span></div>" +
-              '<div class="hon-valor"><b>' + fmtValor(res.pago) + "</b><span>Pago</span></div>" +
-              '<div class="hon-valor"><b>' + fmtValor(res.aberto) + "</b><span>Em aberto</span></div>" +
-              '<div class="hon-valor' + (res.vencido > 0 ? " vencido" : "") + '"><b>' +
-                fmtValor(res.vencido) + "</b><span>Vencido</span></div>" +
-            "</div>" +
-            (res.parcelas.length
-              ? '<div class="parcela-lista">' + res.parcelas.map(parcelaHTML).join("") + "</div>"
-              : '<p class="meta" style="margin-top:10px">Sem parcelas registradas: o valor contratado entra no total contratado, ' +
-                "mas não no em aberto, até as parcelas serem lançadas na aba Contrato e pagamentos.</p>") +
-          "</div>";
+          return contratoResumoHTML(res, true);
         }).join("") + "</div>";
+      }
+
+      /* ---------- custas e depósitos judiciais (interno) ---------- */
+      function situacaoCusta(cu){
+        var status = String(cu.status || "").toLowerCase();
+        if (cu.pago_em || status === "pago" || status === "paga") return "pago";
+        if (status === "dispensado" || status === "dispensada" ||
+            status === "devolvido" || status === "devolvida") return status;
+        if (cu.vencimento && String(cu.vencimento).slice(0, 10) < hojeISO())
+          return "vencido";
+        return "pendente";
+      }
+      function custaHTML(cu, comAcoes){
+        var c = clientePorId(cu.cliente_id);
+        var pr = cu.processo_id ? processoPorId(cu.processo_id) : null;
+        var sit = situacaoCusta(cu);
+        var rotulo = { pago: "pago", vencido: "vencido", pendente: "pendente",
+                       dispensado: "dispensado", dispensada: "dispensado",
+                       devolvido: "devolvido", devolvida: "devolvido" }[sit] || sit;
+        var classe = sit === "pago" ? "ok"
+          : (sit === "vencido" || sit === "pendente") ? "pendente" : "";
+        return '<div class="item"><h5>' + esc(cu.descricao || TIPOS_CUSTA[cu.tipo] || "Custas") +
+            badge(TIPOS_CUSTA[cu.tipo] || cu.tipo || "Custas") +
+            badge(rotulo, classe) + "</h5>" +
+          (cu.observacoes ? "<p>" + esc(cu.observacoes) + "</p>" : "") +
+          '<p class="meta">' +
+            (c ? "<b>Cliente:</b> " + esc(c.nome) +
+              (numeroCliente(c) ? " · nº " + numeroCliente(c) : "") + "<br />" : "") +
+            (pr ? "<b>Processo:</b> " + esc(rotuloProcesso(pr)) + "<br />" : "") +
+            "<b>Valor:</b> " + fmtValor(cu.valor) + "<br />" +
+            (cu.vencimento ? "<b>Vencimento:</b> " + fmtData(cu.vencimento) + "<br />" : "") +
+            (cu.pago_em ? "<b>Pago em:</b> " + fmtData(cu.pago_em) : "<b>Pagamento:</b> pendente") +
+          "</p>" +
+          (cu.comprovante_path
+            ? '<div class="item-actions">' +
+              botaoDownload(cu.comprovante_path, cu.comprovante_nome || "comprovante.pdf",
+                            "Baixar comprovante") + "</div>"
+            : "") +
+          (comAcoes ? acoesItem("custas", cu.id) : "") +
+        "</div>";
+      }
+      function listaCustasHTML(){
+        if (estado.custasErro)
+          return '<p class="form-msg erro">' + esc(estado.custasErro) + "</p>";
+        var busca = semAcento(estado.buscaHonorarios).trim();
+        var lista = estado.dados.custas.filter(function(cu){
+          if (!busca) return true;
+          var c = clientePorId(cu.cliente_id);
+          var pr = cu.processo_id ? processoPorId(cu.processo_id) : null;
+          return semAcento((c ? c.nome + " " + (numeroCliente(c) || "") : "") + " " +
+            (cu.descricao || "") + " " + (TIPOS_CUSTA[cu.tipo] || "") + " " +
+            (pr ? rotuloProcesso(pr) : "")).indexOf(busca) > -1;
+        });
+        if (!lista.length)
+          return vazio(estado.dados.custas.length
+            ? "Nenhuma custa ou depósito encontrado para essa busca."
+            : "Nenhuma custa ou depósito judicial registrado.");
+        return '<div class="item-list">' + lista.map(function(cu){
+          return custaHTML(cu, true);
+        }).join("") + "</div>";
+      }
+      function totaisCustasHTML(){
+        var t = resumoCustasLista(estado.dados.custas);
+        return '<div class="stats hon-stats">' +
+          '<div class="stat"><b>' + fmtValor(t.total) + "</b><span>Custas/depósitos</span></div>" +
+          '<div class="stat"><b>' + fmtValor(t.pago) + "</b><span>Pagos</span></div>" +
+          '<div class="stat"><b>' + fmtValor(t.pendente) + "</b><span>Pendentes</span></div>" +
+          '<div class="stat vencido"><b>' + fmtValor(t.vencido) + "</b><span>Vencidos</span></div>" +
+          '<div class="stat"><b>' + estado.dados.custas.length + "</b><span>Registros</span></div>" +
+        "</div>";
+      }
+
+      /* ---------- documentos e decisões (administrador) ---------- */
+      function documentoAdminHTML(doc){
+        var c = clientePorId(doc.cliente_id);
+        var pr = doc.processo_id ? processoPorId(doc.processo_id) : null;
+        var decisao = ehDecisao(doc);
+        var recebido = doc.status === "recebido" || doc.status === "analisado" ||
+                       doc.status === "disponivel";
+        return '<div class="item' + (decisao ? " processo-card" : "") + '"><h5>' +
+            esc(doc.nome) + badge(TIPOS_DOCUMENTO[doc.tipo] || "Documento", decisao ? "ok" : "") +
+            badge(doc.status || "pendente", recebido ? "ok" : "pendente") + "</h5>" +
+          (doc.descricao ? "<p>" + esc(doc.descricao) + "</p>" : "") +
+          '<p class="meta">' +
+            (c ? "<b>Cliente:</b> " + esc(c.nome) +
+              (numeroCliente(c) ? " · nº " + numeroCliente(c) : "") + "<br />" : "") +
+            (pr ? "<b>Processo:</b> " + esc(rotuloProcesso(pr)) + "<br />" : "") +
+            (doc.data_decisao ? "<b>Data da decisão:</b> " + fmtData(doc.data_decisao) + "<br />" : "") +
+            (decisao ? "<b>Visível ao cliente:</b> " +
+              (doc.arquivo_path ? "sim, na área dele, neste processo" : "ainda sem arquivo") : "") +
+          "</p>" +
+          (doc.arquivo_path
+            ? '<div class="item-actions">' +
+              botaoDownload(doc.arquivo_path, doc.arquivo_nome || doc.nome,
+                            decisao ? "Baixar " + (TIPOS_DOCUMENTO[doc.tipo] || "decisão").toLowerCase()
+                                    : "Baixar documento") + "</div>"
+            : "") +
+          acoesItem("documentos", doc.id) + "</div>";
       }
 
       /* projeção de sucumbência: cálculo interno, por processo, a
@@ -2128,13 +3001,14 @@
           " de " + fmtValor(r.base) + ".";
       }
       function processosProjecao(){
-        var busca = estado.buscaHonorarios.trim().toLowerCase();
+        var busca = semAcento(estado.buscaHonorarios).trim();
         return estado.dados.processos.filter(function(p){
           if (!busca) return true;
           var c = clientePorId(p.cliente_id);
-          return ((c ? c.nome : "") + " " + (p.numero || "") + " " + (p.objeto || "") +
+          return semAcento((c ? c.nome + " " + (numeroCliente(c) || "") : "") + " " +
+                  (p.numero || "") + " " + (p.objeto || "") +
                   " " + (p.area || "") + " " + (p.partes || ""))
-            .toLowerCase().indexOf(busca) > -1;
+            .indexOf(busca) > -1;
         }).slice().sort(function(a, b){
           var ea = a.status === "encerrado" ? 1 : 0, eb = b.status === "encerrado" ? 1 : 0;
           if (ea !== eb) return ea - eb;
@@ -2202,11 +3076,15 @@
         if (projecao) projecao.innerHTML = listaProjecaoHTML();
         var total = document.getElementById("proj-total");
         if (total) total.innerHTML = totalProjecaoHTML();
+        var custas = document.getElementById("lista-custas");
+        if (custas) custas.innerHTML = listaCustasHTML();
       }
 
       function secaoAdmin(aba){
         var d = estado.dados;
         var r, ed;
+        if (aba === "cliente-detalhe") return secaoClienteDetalhe();
+        if (aba === "processo-detalhe") return secaoProcessoDetalhe();
         if (aba === "clientes") {
           r = registroEditando("clientes") || {};
           ed = !!estado.editando.clientes;
@@ -2215,6 +3093,12 @@
               ? "<p>O login de acesso foi criado no cadastro e não muda. A senha temporária foi entregue ao cliente, que pode trocá-la na página dele.</p>"
               : "<p>Você cria o acesso do cliente: defina o login e a senha temporária e passe os dois ao cliente. Ele entra com eles e pode trocar a senha depois, na página dele. Nada é enviado por e-mail.</p>") +
             '<form id="form-clientes" novalidate><div class="form-grid">' +
+              campo("numero_cliente", "Número do cliente",
+                    ed ? (numeroCliente(r) ? String(numeroCliente(r))
+                          : "Será atribuído ao salvar, a partir de 250")
+                       : "Automático, a partir de 250",
+                    { disabled: true,
+                      hint: "Nathalia é a cliente nº 1; os demais começam em 250, sem repetir, até 5000." }) +
               campo("nome", "Nome completo", r.nome, { required: true, full: true }) +
               campo("cpf_cnpj", "CPF/CNPJ", r.cpf_cnpj, {}) +
               campo("rg", "RG", r.rg, {}) +
@@ -2239,13 +3123,12 @@
               campo("cep", "CEP", r.cep, { inputmode: "numeric" }) +
               campo("representante_legal", "Representante legal", r.representante_legal, {}) +
               campo("contato_emergencia", "Contato de emergência", r.contato_emergencia, {}) +
-              campo("dados_bancarios", "Dados bancários", r.dados_bancarios, {}) +
-              campo("pix", "Chave Pix", r.pix, {}) +
+              camposBancariosHTML(r) +
               campoTexto("observacoes", "Observações internas", r.observacoes, {}) +
             "</div>" + botoesForm(ed, "Cadastrar cliente") + "</form>" +
             "<h4>Clientes cadastrados</h4>" +
             '<div class="cliente-field search-row"><label for="busca-cliente">Buscar cliente</label>' +
-            '<input id="busca-cliente" type="search" value="' + esc(estado.buscaCliente) + '" placeholder="Nome, login ou CPF/CNPJ" /></div>' +
+            '<input id="busca-cliente" type="search" value="' + esc(estado.buscaCliente) + '" placeholder="Número, nome, login ou CPF/CNPJ" /></div>' +
             '<div id="lista-clientes">' + listaClientesHTML() + "</div>";
         }
         if (aba === "newsletter") {
@@ -2292,7 +3175,7 @@
           return "<h3>" + (ed ? "Editar processo" : "Cadastrar processo") + "</h3>" +
             (d.clientes.length ? "" : "<p>Cadastre um cliente antes de cadastrar processos.</p>") +
             '<form id="form-processos" novalidate><div class="form-grid">' +
-              campoSelect("cliente_id", "Cliente", r.cliente_id, opcoesClientes(), { required: true, full: true }) +
+              campoSelect("cliente_id", "Cliente", r.cliente_id || estado.preClienteId, opcoesClientes(), { required: true, full: true }) +
               campo("numero", "Número do processo", r.numero, {}) +
               campo("area", "Área", r.area, { placeholder: "Ex.: Direito da Saúde" }) +
               campo("tribunal", "Tribunal", r.tribunal, {}) +
@@ -2312,7 +3195,10 @@
                 (p.objeto && p.numero ? "<b>Objeto:</b> " + esc(p.objeto) + "<br />" : "") +
                 (p.area ? "<b>Área:</b> " + esc(p.area) + "<br />" : "") +
                 (p.tribunal ? "<b>Tribunal:</b> " + esc(p.tribunal) + (p.vara ? " · " + esc(p.vara) : "") : "") +
-                "</p>" + acoesItem("processos", p.id) + "</div>";
+                "</p>" +
+                '<div class="item-actions"><button class="btn btn-gold btn-small" type="button" data-action="abrir-processo-admin" data-id="' + p.id + '">Abrir processo</button>' +
+                (c ? '<button class="btn btn-ghost btn-small" type="button" data-action="abrir-cliente" data-id="' + c.id + '">Ficha do cliente</button>' : "") +
+                "</div>" + acoesItem("processos", p.id) + "</div>";
             }).join("") + "</div>" : vazio("Nenhum processo cadastrado."));
         }
         if (aba === "andamentos") {
@@ -2328,7 +3214,7 @@
             "Distribuição, tutela deferida e resultado favorável geram sugestão de mensagem de WhatsApp, sem o teor da decisão, " +
             "com transparência e convite a reunião on-line — o envio depende sempre de aprovação expressa.</p>" +
             '<form id="form-andamentos" novalidate><div class="form-grid">' +
-              campoSelect("processo_id", "Processo", r.processo_id, opcoesProcessos(), { required: true, full: true }) +
+              campoSelect("processo_id", "Processo", r.processo_id || estado.preProcessoId, opcoesProcessos(), { required: true, full: true }) +
               campo("data", "Data", r.data || hoje, { tipo: "date", required: true }) +
               campoSelect("tipo", "Tipo", r.tipo || "andamento",
                 Object.keys(TIPOS_ANDAMENTO).map(function(k){ return [k, TIPOS_ANDAMENTO[k]]; }), {}) +
@@ -2378,7 +3264,7 @@
           ed = !!estado.editando.prazos;
           return "<h3>" + (ed ? "Editar prazo / audiência" : "Registrar prazo / audiência") + "</h3>" +
             '<form id="form-prazos" novalidate><div class="form-grid">' +
-              campoSelect("processo_id", "Processo", r.processo_id, opcoesProcessos(), { required: true, full: true }) +
+              campoSelect("processo_id", "Processo", r.processo_id || estado.preProcessoId, opcoesProcessos(), { required: true, full: true }) +
               campoSelect("tipo", "Tipo", r.tipo || "prazo",
                 [["prazo", "Prazo"], ["audiencia", "Audiência"]], {}) +
               campo("data_hora", "Data e hora", paraInputLocal(r.data_hora), { tipo: "datetime-local", required: true }) +
@@ -2399,80 +3285,69 @@
         if (aba === "documentos") {
           r = registroEditando("documentos") || {};
           ed = !!estado.editando.documentos;
-          var opcoesProc = [["", "Sem processo vinculado"]].concat(opcoesProcessos());
-          return "<h3>" + (ed ? "Editar documento" : "Registrar documento") + "</h3>" +
-            "<p>Controle de documentos solicitados e recebidos, sem arquivo sigiloso na página.</p>" +
+          var tipoDoc = r.tipo || estado.preTipoDocumento || "documento";
+          var opcoesProc = opcoesProcessosDoCliente(r.cliente_id || estado.preClienteId);
+          return "<h3>" + (ed ? "Editar documento / decisão" : "Registrar documento, sentença ou acórdão") + "</h3>" +
+            "<p>Sentença e acórdão são indexados ao processo e ficam disponíveis para o cliente dono " +
+            "consultar e baixar na área dele. O arquivo fica guardado no bucket privado documentos.</p>" +
             '<form id="form-documentos" novalidate><div class="form-grid">' +
-              campoSelect("cliente_id", "Cliente", r.cliente_id, opcoesClientes(), { required: true }) +
-              campoSelect("processo_id", "Processo (opcional)", r.processo_id || "", opcoesProc, {}) +
-              campo("nome", "Documento", r.nome, { required: true, full: true }) +
-              campoSelect("status", "Situação", r.status || "pendente",
-                [["pendente", "Pendente"], ["recebido", "Recebido"], ["analisado", "Analisado"]], {}) +
-            "</div>" + botoesForm(ed, "Registrar documento") + "</form>" +
-            "<h4>Documentos</h4>" +
-            (d.documentos.length ? '<div class="item-list">' + d.documentos.map(function(doc){
-              var c = clientePorId(doc.cliente_id);
-              var recebido = doc.status === "recebido" || doc.status === "analisado";
-              return '<div class="item"><h5>' + esc(doc.nome) +
-                badge(doc.status || "pendente", recebido ? "ok" : "pendente") + "</h5>" +
-                (c ? '<p class="meta"><b>Cliente:</b> ' + esc(c.nome) + "</p>" : "") +
-                acoesItem("documentos", doc.id) + "</div>";
-            }).join("") + "</div>" : vazio("Nenhum documento registrado."));
+              campoSelect("tipo", "Tipo", tipoDoc,
+                [["documento", "Documento"], ["sentenca", "Sentença"], ["acordao", "Acórdão"]],
+                { required: true, hint: "Para sentença ou acórdão, vincule o processo e envie o arquivo." }) +
+              campoSelect("status", "Situação", r.status || (tipoDoc === "documento" ? "pendente" : "disponivel"),
+                [["pendente", "Pendente"], ["recebido", "Recebido"],
+                 ["analisado", "Analisado"], ["disponivel", "Disponível ao cliente"]], {}) +
+              campoSelect("cliente_id", "Cliente", r.cliente_id || estado.preClienteId,
+                opcoesClientes(), { required: true }) +
+              campoSelect("processo_id", "Processo", r.processo_id || estado.preProcessoId || "",
+                opcoesProc, { hint: "Obrigatório para sentença e acórdão." }) +
+              campo("nome", "Título", r.nome,
+                { required: true, full: true,
+                  placeholder: "Ex.: Sentença — procedência do pedido" }) +
+              campo("data_decisao", "Data da decisão", r.data_decisao || "", { tipo: "date" }) +
+              campoTexto("descricao", "Descrição exibida ao cliente", r.descricao, {}) +
+              campoArquivo("arquivo", "Arquivo (sentença, acórdão ou documento)", r.arquivo_nome) +
+            "</div>" + botoesForm(ed, "Registrar e disponibilizar") + "</form>" +
+            "<h4>Documentos e decisões</h4>" +
+            (d.documentos.length
+              ? '<div class="item-list">' + d.documentos.map(documentoAdminHTML).join("") + "</div>"
+              : vazio("Nenhum documento, sentença ou acórdão registrado."));
         }
-        if (aba === "contratos") {
+        if (aba === "financeiro") {
+          if (!estado.admin)
+            return "<h3>Controle financeiro do escritório</h3>" +
+              vazio("Esta é uma área interna do escritório, exclusiva do administrador.");
           r = registroEditando("contratos") || {};
           ed = !!estado.editando.contratos;
           var rp = registroEditando("pagamentos") || {};
           var edp = !!estado.editando.pagamentos;
+          var rc = registroEditando("custas") || {};
+          var edc = !!estado.editando.custas;
+          var clienteContrato = r.cliente_id || estado.preClienteId || "";
+          var clienteCusta = rc.cliente_id || estado.preClienteId || "";
           var opcoesContratos = d.contratos.map(function(ct){
             var c = clientePorId(ct.cliente_id);
-            return [ct.id, (c ? c.nome + " — " : "") + (ct.descricao || "Contrato")];
+            return [ct.id, (c ? (numeroCliente(c) ? "Nº " + numeroCliente(c) + " " : "") +
+              c.nome + " — " : "") + (ct.descricao || "Contrato")];
           });
-          return "<h3>" + (ed ? "Editar contrato" : "Registrar contrato") + "</h3>" +
-            '<form id="form-contratos" novalidate><div class="form-grid">' +
-              campoSelect("cliente_id", "Cliente", r.cliente_id, opcoesClientes(), { required: true }) +
-              campo("valor", "Valor do contrato (R$)", valorInput(r.valor), { inputmode: "decimal", placeholder: "0,00" }) +
-              campo("descricao", "Descrição", r.descricao, { full: true, placeholder: "Ex.: Honorários — ação contra plano de saúde" }) +
-            "</div>" + botoesForm(ed, "Registrar contrato") + "</form>" +
-            "<h4>Contratos</h4>" +
-            (d.contratos.length ? '<div class="item-list">' + d.contratos.map(function(ct){
-              var c = clientePorId(ct.cliente_id);
-              return '<div class="item"><h5>' + esc(ct.descricao || "Contrato de honorários") + "</h5>" +
-                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) + "<br />" : "") +
-                "<b>Valor:</b> " + fmtValor(ct.valor) + "</p>" + acoesItem("contratos", ct.id) + "</div>";
-            }).join("") + "</div>" : vazio("Nenhum contrato registrado.")) +
-            "<h4>" + (edp ? "Editar pagamento" : "Registrar pagamento / parcela") + "</h4>" +
-            '<form id="form-pagamentos" novalidate><div class="form-grid">' +
-              campoSelect("contrato_id", "Contrato", rp.contrato_id, opcoesContratos, { required: true, full: true }) +
-              campo("descricao", "Descrição", rp.descricao, { placeholder: "Ex.: Parcela 1 de 3", sufixoId: "-pag" }) +
-              campo("valor", "Valor (R$)", valorInput(rp.valor), { inputmode: "decimal", placeholder: "0,00", sufixoId: "-pag" }) +
-              campo("vencimento", "Vencimento", rp.vencimento || "", { tipo: "date" }) +
-              campo("pago_em", "Pago em", rp.pago_em || "", { tipo: "date", hint: "Em branco enquanto não pago." }) +
-            "</div>" + botoesForm(edp, "Registrar pagamento") + "</form>" +
-            "<h4>Pagamentos</h4>" +
-            (d.pagamentos.length ? '<div class="item-list">' + d.pagamentos.map(function(pg){
-              var ct = d.contratos.filter(function(x){ return x.id === pg.contrato_id; })[0];
-              var c = ct ? clientePorId(ct.cliente_id) : null;
-              return '<div class="item"><h5>' + esc(pg.descricao || "Pagamento") + " — " + fmtValor(pg.valor) +
-                badge(pg.pago_em ? "pago" : "em aberto", pg.pago_em ? "ok" : "pendente") + "</h5>" +
-                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) + "<br />" : "") +
-                (pg.pago_em ? "<b>Pago em:</b> " + fmtData(pg.pago_em)
-                            : "<b>Vencimento:</b> " + fmtData(pg.vencimento)) + "</p>" +
-                acoesItem("pagamentos", pg.id) + "</div>";
-            }).join("") + "</div>" : vazio("Nenhum pagamento registrado."));
-        }
-        if (aba === "honorarios") {
-          if (!estado.admin)
-            return "<h3>Honorários</h3>" +
-              vazio("Esta é uma área interna do escritório, exclusiva do administrador.");
-          return "<h3>Honorários</h3>" +
-            "<p>Cobrança dos honorários contratuais e projeção de sucumbência, " +
-            "para controle interno do escritório. Os contratos e as parcelas vêm " +
-            "dos registros já lançados na aba Contrato e pagamentos.</p>" +
+          var opcoesModalidade = [["inicio", "No início"],
+            ["periodico", "Mensal / periódico"], ["exito", "Êxito ao final"],
+            ["outro", "Outro"]];
+          return "<h3>Controle financeiro do escritório</h3>" +
+            "<p>Contratos, pagamentos, honorários, cobrança, custas, depósitos judiciais e " +
+            "projeção de sucumbência num lugar só, para controle interno do escritório. " +
+            "Nada daqui aparece na área do cliente nem é repassado a cliente nenhum.</p>" +
+            '<div class="subnav">' +
+              '<button type="button" data-action="ir-secao" data-alvo="fin-cobranca">Cobrança</button>' +
+              '<button type="button" data-action="ir-secao" data-alvo="fin-contratos">Contratos e modalidades</button>' +
+              '<button type="button" data-action="ir-secao" data-alvo="fin-parcelas">Parcelas e pagamentos</button>' +
+              '<button type="button" data-action="ir-secao" data-alvo="fin-custas">Custas e depósitos</button>' +
+              '<button type="button" data-action="ir-secao" data-alvo="fin-sucumbencia">Sucumbência</button>' +
+            "</div>" +
             '<div class="hon-filtros">' +
               '<div class="cliente-field search-row"><label for="busca-honorarios">Buscar</label>' +
               '<input id="busca-honorarios" type="search" value="' + esc(estado.buscaHonorarios) +
-              '" placeholder="Cliente, contrato ou processo" /></div>' +
+              '" placeholder="Número, cliente, contrato, processo ou custa" /></div>' +
               '<div class="cliente-field search-row"><label for="filtro-honorarios">Situação da cobrança</label>' +
               '<select id="filtro-honorarios">' +
                 [["todos", "Todos os contratos"], ["vencidos", "Com parcela vencida"],
@@ -2484,14 +3359,144 @@
               "</select></div>" +
             "</div>" +
             '<div id="hon-totais">' + totaisHonorariosHTML(resumosFiltrados()) + "</div>" +
-            "<h4>Cobrança de honorários contratuais</h4>" +
-            '<div id="lista-honorarios">' + listaHonorariosHTML() + "</div>" +
-            "<h4>Projeção de sucumbência</h4>" +
+            '<div class="fin-sec" id="fin-cobranca"><h4>Cobrança de honorários contratuais</h4>' +
+            '<div id="lista-honorarios">' + listaHonorariosHTML() + "</div></div>" +
+
+            '<div class="fin-sec" id="fin-contratos"><h4>' +
+              (ed ? "Editar contrato" : "Registrar contrato e modalidades") + "</h4>" +
+            "<p>As três modalidades combinam: o mesmo cliente pode pagar no início, " +
+            "mensal ou periodicamente durante e êxito ao final. Preencha somente as modalidades " +
+            "combinadas. Depois de assinado, arquive o contrato em arquivo para consulta futura.</p>" +
+            '<form id="form-contratos" novalidate><div class="form-grid">' +
+              campoSelect("cliente_id", "Cliente", clienteContrato, opcoesClientes(), { required: true }) +
+              campoSelect("processo_id", "Processo vinculado", r.processo_id || estado.preProcessoId || "",
+                opcoesProcessosDoCliente(clienteContrato), {}) +
+              campo("descricao", "Descrição", r.descricao,
+                { full: true, placeholder: "Ex.: Honorários — ação contra plano de saúde" }) +
+              campo("data_assinatura", "Data da assinatura", r.data_assinatura || "", { tipo: "date" }) +
+              campo("valor", "Valor total contratado (R$)", valorInput(r.valor),
+                { inputmode: "decimal", placeholder: "0,00",
+                  hint: "Total de referência do contrato, para o controle de cobrança." }) +
+              campo("valor_inicio", "Modalidade: valor no início (R$)", valorInput(r.valor_inicio),
+                { inputmode: "decimal", placeholder: "0,00" }) +
+              campo("valor_periodico", "Modalidade: valor mensal / periódico (R$)",
+                valorInput(r.valor_periodico), { inputmode: "decimal", placeholder: "0,00" }) +
+              campoSelect("periodicidade", "Periodicidade", r.periodicidade || "mensal",
+                [["mensal", "Mensal"], ["bimestral", "Bimestral"], ["trimestral", "Trimestral"],
+                 ["semestral", "Semestral"], ["anual", "Anual"], ["outra", "Outra"]], {}) +
+              campo("valor_exito", "Modalidade: êxito — valor (R$)", valorInput(r.valor_exito),
+                { inputmode: "decimal", placeholder: "0,00" }) +
+              campo("percentual_exito", "Modalidade: êxito — percentual (%)",
+                r.percentual_exito == null ? "" : String(r.percentual_exito).replace(".", ","),
+                { inputmode: "decimal", placeholder: "Ex.: 20" }) +
+              campo("exito_descricao", "Êxito: base / condição", r.exito_descricao,
+                { full: true, placeholder: "Ex.: sobre o proveito econômico, ao final do processo" }) +
+              (r.arquivo_path
+                ? '<div class="arquivo-atual full" style="grid-column:1 / -1"><span><b>Contrato assinado arquivado:</b> ' +
+                  esc(r.arquivo_nome || "arquivo") + "</span>" +
+                  botaoDownload(r.arquivo_path, r.arquivo_nome || "contrato-assinado.pdf",
+                                "Baixar contrato assinado") + "</div>"
+                : "") +
+              campoArquivo("arquivo", "Contrato assinado (arquivo para consulta futura)", r.arquivo_nome) +
+            "</div>" + botoesForm(ed, "Registrar contrato") + "</form></div>" +
+
+            '<div class="fin-sec" id="fin-parcelas"><h4>' +
+              (edp ? "Editar parcela / pagamento" : "Registrar parcela / pagamento") + "</h4>" +
+            '<form id="form-pagamentos" novalidate><div class="form-grid">' +
+              campoSelect("contrato_id", "Contrato", rp.contrato_id, opcoesContratos,
+                { required: true, full: true }) +
+              campoSelect("modalidade", "Modalidade", rp.modalidade || "periodico",
+                opcoesModalidade, {}) +
+              campo("descricao", "Descrição", rp.descricao,
+                { placeholder: "Ex.: Mensalidade 3 de 12", sufixoId: "-pag" }) +
+              campo("valor", "Valor (R$)", valorInput(rp.valor),
+                { inputmode: "decimal", placeholder: "0,00", sufixoId: "-pag" }) +
+              campo("vencimento", "Vencimento", rp.vencimento || "", { tipo: "date" }) +
+              campo("pago_em", "Pago em", rp.pago_em || "",
+                { tipo: "date", hint: "Em branco enquanto não pago." }) +
+              campo("forma_pagamento", "Forma de pagamento", rp.forma_pagamento,
+                { placeholder: "Ex.: Pix, transferência, boleto" }) +
+            "</div>" + botoesForm(edp, "Registrar parcela") + "</form>" +
+            "<h4>Gerar parcelas em sequência</h4>" +
+            "<p>Para mensalidades e pagamentos periódicos: gera as parcelas com vencimentos " +
+            "em sequência, todas em aberto, para depois marcar cada pagamento.</p>" +
+            '<form id="form-gerar-parcelas" novalidate><div class="form-grid">' +
+              campoSelect("contrato_id", "Contrato", "", opcoesContratos,
+                { required: true, full: true }) +
+              campoSelect("modalidade", "Modalidade", "periodico", opcoesModalidade, {}) +
+              campo("quantidade", "Quantidade de parcelas", "",
+                { tipo: "number", inputmode: "numeric", placeholder: "Ex.: 12" }) +
+              campo("valor", "Valor de cada parcela (R$)", "",
+                { inputmode: "decimal", placeholder: "0,00", sufixoId: "-gerar" }) +
+              campo("primeiro_vencimento", "Primeiro vencimento", "", { tipo: "date" }) +
+              campoSelect("intervalo_meses", "Intervalo", "1",
+                [["1", "Mensal"], ["2", "Bimestral"], ["3", "Trimestral"],
+                 ["6", "Semestral"], ["12", "Anual"]], {}) +
+              campo("descricao_base", "Descrição base", "",
+                { full: true, placeholder: "Ex.: Mensalidade (gera Mensalidade 1 de 12, 2 de 12…)" }) +
+            "</div>" +
+            '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Gerar parcelas</button></div>' +
+            "</form>" +
+            "<h4>Parcelas e pagamentos</h4>" +
+            (d.pagamentos.length ? '<div class="item-list">' + d.pagamentos.map(function(pg){
+              var ct = d.contratos.filter(function(x){ return x.id === pg.contrato_id; })[0];
+              var c = ct ? clientePorId(ct.cliente_id) : null;
+              var sit = situacaoParcela(pg);
+              return '<div class="item"><h5>' + esc(pg.descricao || "Pagamento") + " — " + fmtValor(pg.valor) +
+                (pg.modalidade && MODALIDADES[pg.modalidade]
+                  ? badge(MODALIDADES[pg.modalidade]) : "") +
+                badge(sit === "pago" ? "pago" : sit === "vencido" ? "vencido" : "em aberto",
+                      sit === "pago" ? "ok" : "pendente") + "</h5>" +
+                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) +
+                  (numeroCliente(c) ? " · nº " + numeroCliente(c) : "") + "<br />" : "") +
+                (ct && ct.descricao ? "<b>Contrato:</b> " + esc(ct.descricao) + "<br />" : "") +
+                (pg.vencimento ? "<b>Vencimento:</b> " + fmtData(pg.vencimento) + "<br />" : "") +
+                (pg.pago_em ? "<b>Pago em:</b> " + fmtData(pg.pago_em) : "<b>Pagamento:</b> em aberto") +
+                (pg.forma_pagamento ? "<br /><b>Forma:</b> " + esc(pg.forma_pagamento) : "") +
+                "</p>" + acoesItem("pagamentos", pg.id) + "</div>";
+            }).join("") + "</div>" : vazio("Nenhuma parcela registrada.")) + "</div>" +
+
+            '<div class="fin-sec" id="fin-custas"><h4>Custas e depósitos judiciais</h4>' +
+            "<p>Controle interno por cliente e processo: valor, vencimento, pagamento, " +
+            "situação e comprovante arquivado.</p>" +
+            totaisCustasHTML() +
+            (estado.custasErro ? '<p class="form-msg erro">' + esc(estado.custasErro) + "</p>" : "") +
+            "<h4>" + (edc ? "Editar custa / depósito" : "Registrar custa / depósito judicial") + "</h4>" +
+            '<form id="form-custas" novalidate><div class="form-grid">' +
+              campoSelect("cliente_id", "Cliente", clienteCusta, opcoesClientes(), { required: true }) +
+              campoSelect("processo_id", "Processo vinculado", rc.processo_id || estado.preProcessoId || "",
+                opcoesProcessosDoCliente(clienteCusta), {}) +
+              campoSelect("tipo", "Tipo", rc.tipo || "custas",
+                [["custas", "Custas judiciais"], ["deposito_judicial", "Depósito judicial"],
+                 ["outro", "Outra despesa processual"]], {}) +
+              campoSelect("status", "Situação", rc.status || "pendente",
+                [["pendente", "Pendente"], ["pago", "Pago"],
+                 ["dispensado", "Dispensado"], ["devolvido", "Devolvido"]], {}) +
+              campo("descricao", "Descrição", rc.descricao,
+                { full: true, placeholder: "Ex.: Custas iniciais / depósito recursal" }) +
+              campo("valor", "Valor (R$)", valorInput(rc.valor),
+                { inputmode: "decimal", placeholder: "0,00" }) +
+              campo("vencimento", "Vencimento", rc.vencimento || "", { tipo: "date" }) +
+              campo("pago_em", "Pago em", rc.pago_em || "",
+                { tipo: "date", hint: "Preencher marca como pago, salvo dispensado/devolvido." }) +
+              campoTexto("observacoes", "Observações internas", rc.observacoes, {}) +
+              (rc.comprovante_path
+                ? '<div class="arquivo-atual" style="grid-column:1 / -1"><span><b>Comprovante arquivado:</b> ' +
+                  esc(rc.comprovante_nome || "arquivo") + "</span>" +
+                  botaoDownload(rc.comprovante_path, rc.comprovante_nome || "comprovante.pdf",
+                                "Baixar comprovante") + "</div>"
+                : "") +
+              campoArquivo("comprovante", "Comprovante de pagamento (arquivo)", rc.comprovante_nome) +
+            "</div>" + botoesForm(edc, "Registrar custa / depósito") + "</form>" +
+            "<h4>Registros de custas e depósitos</h4>" +
+            '<div id="lista-custas">' + listaCustasHTML() + "</div></div>" +
+
+            '<div class="fin-sec" id="fin-sucumbencia"><h4>Projeção de sucumbência</h4>' +
             "<p>Estimativa interna, processo a processo: informe o valor da causa " +
             "ou da condenação e o percentual estimado. A projeção é calculada na hora, " +
             "para planejamento do escritório, e não altera o cadastro do processo.</p>" +
             '<div class="proj-total" id="proj-total">' + totalProjecaoHTML() + "</div>" +
-            '<div id="lista-projecao">' + listaProjecaoHTML() + "</div>";
+            '<div id="lista-projecao">' + listaProjecaoHTML() + "</div></div>";
         }
         if (aba === "mensagens") {
           if (!d.clientes.length) return "<h3>Mensagens</h3>" + vazio("Cadastre um cliente para trocar mensagens.");
@@ -2499,7 +3504,8 @@
             estado.msgClienteId = d.clientes[0].id;
           var opcoes = d.clientes.map(function(c){
             var n = d.mensagens.filter(function(m){ return m.cliente_id === c.id; }).length;
-            return [c.id, c.nome + (n ? " (" + n + ")" : "")];
+            return [c.id, (numeroCliente(c) ? "Nº " + numeroCliente(c) + " — " : "") +
+              c.nome + (n ? " (" + n + ")" : "")];
           });
           var thread = d.mensagens.filter(function(m){ return m.cliente_id === estado.msgClienteId; });
           return "<h3>Mensagens</h3>" +
@@ -2586,6 +3592,22 @@
         });
       }
 
+      /* custas e depósitos são internos e carregam à parte: se a
+         tabela ainda não estiver disponível, o restante do painel
+         continua funcionando e o aviso aparece no controle financeiro */
+      function buscarCustas(){
+        return sb.from("custas").select("*")
+          .order("vencimento", { ascending: true })
+          .then(function(res){
+            if (res.error) throw res.error;
+            estado.custasErro = "";
+            return res.data || [];
+          }).catch(function(e){
+            estado.custasErro = traduzirErro(e);
+            return [];
+          });
+      }
+
       function carregar(){
         if (estado.admin) {
           return Promise.all([
@@ -2593,21 +3615,26 @@
             buscar("andamentos", "data", false), buscar("prazos", "data_hora", true),
             buscar("documentos", "criado_em", false), buscar("contratos", "criado_em", false),
             buscar("pagamentos", "vencimento", true), buscar("mensagens", "criado_em", true),
-            buscarNewsletter()
+            buscarNewsletter(), buscarCustas()
           ]).then(function(r){
             estado.dados = { clientes: r[0], processos: r[1], andamentos: r[2], prazos: r[3],
                              documentos: r[4], contratos: r[5], pagamentos: r[6], mensagens: r[7],
-                             newsletter_emails: r[8] };
+                             newsletter_emails: r[8], custas: r[9] };
             estado.meuCliente = null;
           });
         }
         estado.dados.newsletter_emails = [];
         estado.newsletterErro = "";
-        /* contratos, pagamentos, cobrança e sucumbência são internos do
-           escritório: nem são carregados na sessão do cliente */
+        /* contratos, pagamentos, honorários, cobrança, custas, depósitos
+           e sucumbência são internos do escritório: nem são carregados
+           na sessão do cliente */
         estado.dados.contratos = []; estado.dados.pagamentos = [];
+        estado.dados.custas = []; estado.custasErro = "";
         estado.buscaHonorarios = ""; estado.filtroHonorarios = "todos";
         estado.projecoes = {};
+        estado.clienteDetalheId = ""; estado.processoDetalheId = "";
+        estado.preClienteId = ""; estado.preProcessoId = "";
+        estado.preTipoDocumento = "";
         /* o vínculo já nasce no cadastro, quando o administrador cria o
            acesso; a função do banco fica como reserva para fichas antigas */
         return sb.rpc("vincular_cliente").then(function(){}, function(){})
@@ -2619,7 +3646,7 @@
               estado.dados.processos = []; estado.dados.andamentos = [];
               estado.dados.prazos = []; estado.dados.documentos = [];
               estado.dados.contratos = []; estado.dados.pagamentos = [];
-              estado.dados.mensagens = [];
+              estado.dados.custas = []; estado.dados.mensagens = [];
               return null;
             }
             return Promise.all([
@@ -2630,7 +3657,7 @@
               estado.dados.processos = r[0]; estado.dados.andamentos = r[1];
               estado.dados.prazos = r[2]; estado.dados.documentos = r[3];
               estado.dados.contratos = []; estado.dados.pagamentos = [];
-              estado.dados.mensagens = r[4];
+              estado.dados.custas = []; estado.dados.mensagens = r[4];
             });
           });
       }
@@ -2777,18 +3804,97 @@
         campos.forEach(function(c){ out[c] = vazioOuNull(obj[c]); });
         return out;
       }
-      function salvar(entidade, registro, textoOk, botao){
-        var id = estado.editando[entidade];
+      function gravarRegistro(entidade, registro, id){
         var q = id
-          ? sb.from(entidade).update(registro).eq("id", id)
-          : sb.from(entidade).insert(registro);
-        return comBotao(botao, q.then(function(res){
+          ? sb.from(entidade).update(registro).eq("id", id).select().single()
+          : sb.from(entidade).insert(registro).select().single();
+        return q.then(function(res){
           if (res.error) throw res.error;
-        })).then(function(){
+          return res.data;
+        });
+      }
+      function salvar(entidade, registro, textoOk, botao, registroLegado, avisoLegado){
+        var id = estado.editando[entidade];
+        return comBotao(botao, gravarRegistro(entidade, registro, id)
+          .catch(function(e){
+            /* colunas novas ainda não criadas no banco: grava o que já
+               existia e avisa, em vez de perder o lançamento inteiro */
+            if (registroLegado && ehErroSchema(e))
+              return gravarRegistro(entidade, registroLegado, id)
+                .then(function(reg){ reg.__legado = true; return reg; });
+            throw e;
+          }))
+        .then(function(reg){
           delete estado.editando[entidade];
           estado.confirmarExclusao = "";
-          return recarregar(textoOk);
+          estado.preClienteId = ""; estado.preProcessoId = "";
+          estado.preTipoDocumento = "";
+          return recarregar(reg && reg.__legado && avisoLegado ? avisoLegado : textoOk);
         }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      }
+      /* grava o registro e arquiva o arquivo no bucket documentos,
+         ligando o caminho ao registro para consulta/download futuros.
+         Se o arquivo falhar, o registro fica salvo e a tela volta em
+         edição dele, para tentar o envio novamente sem duplicar. */
+      function salvarComArquivo(entidade, registro, arquivo, categoria, textoOk, botao, opcoes){
+        opcoes = opcoes || {};
+        var id = estado.editando[entidade];
+        var atual = id ? registroEditando(entidade) : null;
+        var campoPath = opcoes.campoPath || "arquivo_path";
+        var campoNome = opcoes.campoNome || "arquivo_nome";
+        var caminhoAntigo = atual ? atual[campoPath] : null;
+        return comBotao(botao, gravarRegistro(entidade, registro, id)
+          .catch(function(e){
+            if (opcoes.registroLegado && ehErroSchema(e) && !arquivo)
+              return gravarRegistro(entidade, opcoes.registroLegado, id)
+                .then(function(reg){ reg.__legado = true; return reg; });
+            throw e;
+          })
+          .then(function(reg){
+            if (!arquivo) return reg;
+            return enviarArquivo(registro.cliente_id, categoria, reg.id, arquivo)
+              .then(function(caminho){
+                var ligacao = {};
+                ligacao[campoPath] = caminho;
+                ligacao[campoNome] = arquivo.name;
+                return sb.from(entidade).update(ligacao).eq("id", reg.id)
+                  .then(function(res){
+                    if (res.error) throw res.error;
+                    if (caminhoAntigo && caminhoAntigo !== caminho)
+                      return removerArquivo(caminhoAntigo).then(function(){ return reg; });
+                    return reg;
+                  });
+              })
+              .catch(function(e){
+                e.__registroSalvoId = reg.id;
+                throw e;
+              });
+          }))
+        .then(function(reg){
+          delete estado.editando[entidade];
+          estado.confirmarExclusao = "";
+          estado.preClienteId = ""; estado.preProcessoId = "";
+          estado.preTipoDocumento = "";
+          return recarregar(reg && reg.__legado && opcoes.avisoLegado
+            ? opcoes.avisoLegado : textoOk);
+        }).catch(function(e){
+          if (e && e.__registroSalvoId) {
+            estado.editando[entidade] = e.__registroSalvoId;
+            setMsg("erro", "O registro foi salvo, mas o arquivo não foi arquivado: " +
+              traduzirErro(e) + " Confira o arquivo e salve novamente nesta tela.");
+            return recarregar().then(function(){
+              setMsg("erro", "O registro foi salvo, mas o arquivo não foi arquivado: " +
+                traduzirErro(e) + " Confira o arquivo e salve novamente nesta tela.");
+              render();
+            });
+          }
+          setMsg("erro", traduzirErro(e)); render();
+        });
+      }
+      function processoPertenceAoCliente(processoId, clienteId){
+        if (!processoId) return true;
+        var pr = processoPorId(processoId);
+        return !!pr && pr.cliente_id === clienteId;
       }
 
       function sugestaoWhatsApp(andamento){
@@ -2816,7 +3922,8 @@
            para o administrador; ao cliente restam os formulários dele */
         var formulariosDoAdministrador = ["form-clientes", "form-processos",
           "form-andamentos", "form-prazos", "form-documentos", "form-contratos",
-          "form-pagamentos", "form-newsletter", "form-resposta"];
+          "form-pagamentos", "form-gerar-parcelas", "form-custas",
+          "form-newsletter", "form-resposta"];
         if (formulariosDoAdministrador.indexOf(form.id) > -1 && !estado.admin) {
           setMsg("erro", "Esta é uma área interna do escritório, exclusiva do administrador.");
           render(); return;
@@ -2857,9 +3964,13 @@
 
           case "form-meus-dados": {
             var c = estado.meuCliente;
+            var erroBancario = erroDadosBancarios(d);
+            if (erroBancario) { setMsg("erro", erroBancario); render(); return; }
             var registro = limpar(d, ["telefone", "whatsapp", "telefone_contato",
                                       "endereco", "cidade", "cep"]);
             registro.uf = vazioOuNull(String(d.uf || "").toUpperCase());
+            var bancario = registroBancario(d);
+            Object.keys(bancario).forEach(function(k){ registro[k] = bancario[k]; });
             comBotao(botao, sb.from("clientes").update(registro).eq("id", c.id)
               .then(function(res){ if (res.error) throw res.error; }))
             .then(function(){ return recarregar("Dados atualizados."); })
@@ -2902,14 +4013,41 @@
 
           case "form-clientes": {
             if (!d.nome) { setMsg("erro", "Informe o nome do cliente."); render(); return; }
+            var erroBancarioC = erroDadosBancarios(d);
+            if (erroBancarioC) { setMsg("erro", erroBancarioC); render(); return; }
             var regC = limpar(d, ["nome", "cpf_cnpj", "rg", "data_nascimento", "estado_civil",
               "profissao", "telefone", "whatsapp", "telefone_contato", "endereco", "cidade",
-              "cep", "representante_legal", "contato_emergencia", "dados_bancarios", "pix", "observacoes"]);
+              "cep", "representante_legal", "contato_emergencia", "observacoes"]);
             regC.uf = vazioOuNull(String(d.uf || "").toUpperCase());
+            var bancarioC = registroBancario(d);
+            Object.keys(bancarioC).forEach(function(k){ regC[k] = bancarioC[k]; });
             if (estado.editando.clientes) {
-              salvar("clientes", regC, "Ficha do cliente atualizada.", botao);
+              var atualC = registroEditando("clientes");
+              var numeroC = numeroCliente(atualC) ||
+                (ehNathalia(atualC) || ehNathalia({ nome: d.nome }) ? 1
+                 : proximoNumeroCliente());
+              if (!numeroC) {
+                setMsg("erro", "Numeração de clientes esgotada: o limite é 5000.");
+                render(); return;
+              }
+              regC.numero_cliente = numeroC;
+              var legadoC = {};
+              Object.keys(regC).forEach(function(k){
+                if (k !== "numero_cliente") legadoC[k] = regC[k];
+              });
+              salvar("clientes", regC,
+                "Ficha do cliente atualizada. Cliente nº " + numeroC + ".", botao,
+                legadoC,
+                "Ficha atualizada, mas a coluna numero_cliente ainda não existe no banco: o número " +
+                numeroC + " não foi gravado.");
               return;
             }
+            var numeroNovo = proximoNumeroCliente();
+            if (!numeroNovo) {
+              setMsg("erro", "Numeração de clientes esgotada: o limite é 5000.");
+              render(); return;
+            }
+            regC.numero_cliente = numeroNovo;
             var login = normalizarLogin(d.login);
             if (pareceCpf(login)) {
               setMsg("erro", "O login do cliente nunca é o CPF dele. Defina um login próprio, por exemplo nome.sobrenome, e passe ao cliente junto com a senha temporária.");
@@ -2930,7 +4068,15 @@
               setMsg("erro", "Este login já está em uso por outro cliente. Escolha outro login.");
               render(); return;
             }
-            comBotao(botao, criarAcessoCliente(login, d.senha_temporaria, d.nome)
+            /* confere as colunas bancárias antes de criar o acesso,
+               para não criar login de cliente cuja ficha não grava */
+            comBotao(botao, sb.from("clientes")
+              .select("numero_cliente,banco,agencia,conta,tipo_conta,titular_conta,cpf_titular_conta,chave_pix")
+              .limit(1)
+              .then(function(res){
+                if (res.error) throw res.error;
+                return criarAcessoCliente(login, d.senha_temporaria, d.nome);
+              })
               .then(function(criado){
                 regC.email = emailDoLogin(login);
                 regC.auth_user_id = criado.usuario.id;
@@ -2941,7 +4087,7 @@
               }))
             .then(function(criado){
               return recarregar(criado.comSessao
-                ? "Cliente cadastrado e acesso criado. Passe ao cliente o login " + login +
+                ? "Cliente nº " + numeroNovo + " cadastrado e acesso criado. Passe ao cliente o login " + login +
                   " e a senha temporária definida; ele pode trocar a senha na página dele."
                 : "Cliente cadastrado e acesso criado, mas o Supabase ainda está pedindo confirmação por e-mail. " +
                   "Desative a confirmação de e-mail nas configurações de autenticação para o cliente conseguir entrar com login e senha.");
@@ -2982,17 +4128,86 @@
           }
           case "form-documentos": {
             if (!d.cliente_id || !d.nome) {
-              setMsg("erro", "Selecione o cliente e informe o documento."); render(); return;
+              setMsg("erro", "Selecione o cliente e informe o título.");
+              render(); return;
             }
-            salvar("documentos", limpar(d, ["cliente_id", "processo_id", "nome", "status"]),
-              estado.editando.documentos ? "Documento atualizado." : "Documento registrado.", botao);
+            if (!processoPertenceAoCliente(d.processo_id, d.cliente_id)) {
+              setMsg("erro", "O processo selecionado não pertence a este cliente. Selecione um processo vinculado a ele.");
+              render(); return;
+            }
+            var arquivoDoc = arquivoDoForm(d, "arquivo");
+            var erroArqDoc = erroArquivo(arquivoDoc);
+            if (erroArqDoc) { setMsg("erro", erroArqDoc); render(); return; }
+            var atualDoc = registroEditando("documentos");
+            if ((d.tipo === "sentenca" || d.tipo === "acordao") && !d.processo_id) {
+              setMsg("erro", "Sentença e acórdão precisam estar indexados a um processo do cliente.");
+              render(); return;
+            }
+            if ((d.tipo === "sentenca" || d.tipo === "acordao") &&
+                !arquivoDoc && !(atualDoc && atualDoc.arquivo_path)) {
+              setMsg("erro", "Envie o arquivo da " +
+                (d.tipo === "sentenca" ? "sentença" : "acórdão") +
+                " para disponibilizar ao cliente.");
+              render(); return;
+            }
+            var regDoc = limpar(d, ["cliente_id", "processo_id", "nome", "status",
+                                    "tipo", "data_decisao", "descricao"]);
+            if ((d.tipo === "sentenca" || d.tipo === "acordao") &&
+                (arquivoDoc || (atualDoc && atualDoc.arquivo_path)))
+              regDoc.status = "disponivel";
+            salvarComArquivo("documentos", regDoc, arquivoDoc,
+              d.tipo === "sentenca" ? "sentencas"
+                : d.tipo === "acordao" ? "acordaos" : "documentos",
+              estado.editando.documentos
+                ? "Registro atualizado." +
+                  (ehDecisao(regDoc) ? " A decisão está disponível na área do cliente, neste processo." : "")
+                : "Registro salvo." +
+                  (ehDecisao(regDoc) ? " A decisão está disponível na área do cliente, neste processo." : ""),
+              botao, {
+                registroLegado: limpar(d, ["cliente_id", "processo_id", "nome", "status"]),
+                avisoLegado: "Documento registrado sem tipo, data da decisão e arquivo: " +
+                  "as colunas novas ainda não existem no banco."
+              });
             return;
           }
           case "form-contratos": {
             if (!d.cliente_id) { setMsg("erro", "Selecione o cliente do contrato."); render(); return; }
-            var regCt = limpar(d, ["cliente_id", "descricao"]);
+            if (!processoPertenceAoCliente(d.processo_id, d.cliente_id)) {
+              setMsg("erro", "O processo selecionado não pertence a este cliente. Selecione um processo vinculado a ele.");
+              render(); return;
+            }
+            var arquivoCt = arquivoDoForm(d, "arquivo");
+            var erroArqCt = erroArquivo(arquivoCt);
+            if (erroArqCt) { setMsg("erro", erroArqCt); render(); return; }
+            var percentualExito = parseValor(d.percentual_exito);
+            if (percentualExito != null && (percentualExito < 0 || percentualExito > 100)) {
+              setMsg("erro", "Confira o percentual de êxito: deve ficar entre 0% e 100%.");
+              render(); return;
+            }
+            var regCt = limpar(d, ["cliente_id", "processo_id", "descricao",
+                                   "data_assinatura", "periodicidade", "exito_descricao"]);
             regCt.valor = parseValor(d.valor);
-            salvar("contratos", regCt, estado.editando.contratos ? "Contrato atualizado." : "Contrato registrado.", botao);
+            regCt.valor_inicio = parseValor(d.valor_inicio);
+            regCt.valor_periodico = parseValor(d.valor_periodico);
+            regCt.valor_exito = parseValor(d.valor_exito);
+            regCt.percentual_exito = percentualExito;
+            if (regCt.valor_inicio == null && regCt.valor_periodico == null &&
+                regCt.valor_exito == null && regCt.percentual_exito == null &&
+                regCt.valor == null) {
+              setMsg("erro", "Informe ao menos uma modalidade (início, mensal/periódico ou êxito) ou o valor total contratado.");
+              render(); return;
+            }
+            var legadoCt = limpar(d, ["cliente_id", "descricao"]);
+            legadoCt.valor = regCt.valor;
+            salvarComArquivo("contratos", regCt, arquivoCt, "contratos",
+              estado.editando.contratos
+                ? "Contrato atualizado." + (arquivoCt ? " Contrato assinado arquivado para consulta futura." : "")
+                : "Contrato registrado." + (arquivoCt ? " Contrato assinado arquivado para consulta futura." : ""),
+              botao, {
+                registroLegado: legadoCt,
+                avisoLegado: "Contrato registrado sem modalidades e sem arquivo: " +
+                  "as colunas novas ainda não existem no banco."
+              });
             return;
           }
           case "form-newsletter": {
@@ -3018,10 +4233,94 @@
             return;
           }
           case "form-pagamentos": {
-            if (!d.contrato_id) { setMsg("erro", "Selecione o contrato do pagamento."); render(); return; }
-            var regPg = limpar(d, ["contrato_id", "descricao", "vencimento", "pago_em"]);
+            if (!d.contrato_id) { setMsg("erro", "Selecione o contrato da parcela."); render(); return; }
+            var regPg = limpar(d, ["contrato_id", "descricao", "vencimento", "pago_em",
+                                   "modalidade", "forma_pagamento"]);
             regPg.valor = parseValor(d.valor);
-            salvar("pagamentos", regPg, estado.editando.pagamentos ? "Pagamento atualizado." : "Pagamento registrado.", botao);
+            if (regPg.valor == null) {
+              setMsg("erro", "Informe o valor da parcela."); render(); return;
+            }
+            var legadoPg = limpar(d, ["contrato_id", "descricao", "vencimento", "pago_em"]);
+            legadoPg.valor = regPg.valor;
+            salvar("pagamentos", regPg,
+              estado.editando.pagamentos ? "Parcela atualizada." : "Parcela registrada.",
+              botao, legadoPg,
+              "Parcela registrada sem modalidade e forma de pagamento: as colunas novas ainda não existem no banco.");
+            return;
+          }
+          case "form-gerar-parcelas": {
+            if (!d.contrato_id) { setMsg("erro", "Selecione o contrato das parcelas."); render(); return; }
+            var qtd = parseInt(d.quantidade, 10);
+            var valorParcela = parseValor(d.valor);
+            var intervalo = parseInt(d.intervalo_meses, 10) || 1;
+            if (!qtd || qtd < 1 || qtd > 240 || valorParcela == null ||
+                !d.primeiro_vencimento) {
+              setMsg("erro", "Informe quantidade (1 a 240), valor de cada parcela e primeiro vencimento.");
+              render(); return;
+            }
+            var base = d.descricao_base || "Parcela";
+            var parcelas = [];
+            var primeiro = new Date(d.primeiro_vencimento + "T12:00:00");
+            for (var i = 0; i < qtd; i++) {
+              /* soma meses sem estourar o fim do mês (31/01 -> 28/02) */
+              var mesAlvo = primeiro.getMonth() + i * intervalo;
+              var ultimoDia = new Date(primeiro.getFullYear(), mesAlvo + 1, 0).getDate();
+              var venc = new Date(primeiro.getFullYear(), mesAlvo,
+                Math.min(primeiro.getDate(), ultimoDia));
+              function pad2(n){ return (n < 10 ? "0" : "") + n; }
+              parcelas.push({
+                contrato_id: d.contrato_id,
+                descricao: base + " " + (i + 1) + " de " + qtd,
+                valor: valorParcela,
+                vencimento: venc.getFullYear() + "-" + pad2(venc.getMonth() + 1) +
+                  "-" + pad2(venc.getDate()),
+                pago_em: null,
+                modalidade: d.modalidade || "periodico"
+              });
+            }
+            comBotao(botao, sb.from("pagamentos").insert(parcelas)
+              .then(function(res){
+                if (res.error) throw res.error;
+              }).catch(function(e){
+                if (!ehErroSchema(e)) throw e;
+                var legadas = parcelas.map(function(pg){
+                  return { contrato_id: pg.contrato_id, descricao: pg.descricao,
+                           valor: pg.valor, vencimento: pg.vencimento, pago_em: null };
+                });
+                return sb.from("pagamentos").insert(legadas).then(function(res){
+                  if (res.error) throw res.error;
+                });
+              }))
+            .then(function(){
+              return recarregar(qtd + (qtd === 1 ? " parcela gerada" : " parcelas geradas") +
+                " em aberto, com vencimentos em sequência.");
+            })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            return;
+          }
+          case "form-custas": {
+            if (!d.cliente_id) { setMsg("erro", "Selecione o cliente da custa/depósito."); render(); return; }
+            if (!processoPertenceAoCliente(d.processo_id, d.cliente_id)) {
+              setMsg("erro", "O processo selecionado não pertence a este cliente. Selecione um processo vinculado a ele.");
+              render(); return;
+            }
+            var comprovante = arquivoDoForm(d, "comprovante");
+            var erroComp = erroArquivo(comprovante);
+            if (erroComp) { setMsg("erro", erroComp); render(); return; }
+            var regCu = limpar(d, ["cliente_id", "processo_id", "tipo", "status",
+                                   "descricao", "vencimento", "pago_em", "observacoes"]);
+            regCu.valor = parseValor(d.valor);
+            if (regCu.valor == null) {
+              setMsg("erro", "Informe o valor da custa/depósito."); render(); return;
+            }
+            if (regCu.pago_em && regCu.status !== "dispensado" &&
+                regCu.status !== "devolvido")
+              regCu.status = "pago";
+            salvarComArquivo("custas", regCu, comprovante, "custas",
+              estado.editando.custas
+                ? "Custa/depósito atualizado." + (comprovante ? " Comprovante arquivado." : "")
+                : "Custa/depósito registrado." + (comprovante ? " Comprovante arquivado." : ""),
+              botao, { campoPath: "comprovante_path", campoNome: "comprovante_nome" });
             return;
           }
         }
@@ -3055,25 +4354,111 @@
             estado.dados.newsletter_emails = []; estado.buscaNewsletter = "";
             estado.newsletterErro = "";
             estado.dados.contratos = []; estado.dados.pagamentos = [];
+            estado.dados.custas = []; estado.custasErro = "";
             estado.buscaHonorarios = ""; estado.filtroHonorarios = "todos";
             estado.projecoes = {};
+            estado.clienteDetalheId = ""; estado.processoDetalheId = "";
+            estado.processoClienteId = ""; estado.filtroProcessoCliente = "";
+            estado.preClienteId = ""; estado.preProcessoId = "";
+            estado.preTipoDocumento = "";
             setMsg("ok", "Sessão encerrada.");
             render();
           });
         } else if (acao === "aba-cliente" || acao === "aba-admin") {
-          /* abas do administrador, inclusive Honorários, só para ele */
+          /* abas do administrador, inclusive o controle financeiro, só para ele */
           if (acao === "aba-admin" && !estado.admin) return;
-          if (acao === "aba-cliente") estado.aba = el.getAttribute("data-aba");
-          else estado.abaAdmin = el.getAttribute("data-aba");
+          if (acao === "aba-cliente") {
+            estado.aba = el.getAttribute("data-aba");
+            if (estado.aba !== "processos") estado.processoClienteId = "";
+          } else {
+            estado.abaAdmin = el.getAttribute("data-aba");
+            estado.preClienteId = ""; estado.preProcessoId = "";
+            estado.preTipoDocumento = "";
+          }
           estado.editando = {}; estado.confirmarExclusao = ""; setMsg("", "");
           render();
           card.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else if (acao === "editar") {
+        } else if (acao === "abrir-cliente") {
           if (!estado.admin) return;
-          estado.editando[el.getAttribute("data-entidade")] = el.getAttribute("data-id");
-          estado.confirmarExclusao = ""; setMsg("", "");
+          estado.clienteDetalheId = el.getAttribute("data-id");
+          estado.processoDetalheId = "";
+          estado.abaAdmin = "cliente-detalhe";
+          estado.editando = {}; estado.confirmarExclusao = ""; setMsg("", "");
           render();
           card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "voltar-clientes") {
+          if (!estado.admin) return;
+          estado.abaAdmin = "clientes";
+          estado.clienteDetalheId = ""; estado.processoDetalheId = "";
+          setMsg("", ""); render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "abrir-processo-admin") {
+          if (!estado.admin) return;
+          var prAdmin = processoPorId(el.getAttribute("data-id"));
+          if (!prAdmin) return;
+          estado.processoDetalheId = prAdmin.id;
+          estado.clienteDetalheId = prAdmin.cliente_id;
+          estado.abaAdmin = "processo-detalhe";
+          estado.editando = {}; estado.confirmarExclusao = ""; setMsg("", "");
+          render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "voltar-cliente-detalhe") {
+          if (!estado.admin) return;
+          estado.abaAdmin = "cliente-detalhe";
+          estado.processoDetalheId = "";
+          setMsg("", ""); render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "ir-admin") {
+          if (!estado.admin) return;
+          estado.abaAdmin = el.getAttribute("data-aba");
+          estado.preClienteId = el.getAttribute("data-cliente") || "";
+          estado.preProcessoId = el.getAttribute("data-processo") || "";
+          estado.preTipoDocumento = el.getAttribute("data-tipo-doc") || "";
+          if (estado.abaAdmin === "mensagens" && estado.preClienteId)
+            estado.msgClienteId = estado.preClienteId;
+          estado.editando = {}; estado.confirmarExclusao = ""; setMsg("", "");
+          render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "ir-secao") {
+          var alvo = document.getElementById(el.getAttribute("data-alvo"));
+          if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "abrir-processo-cliente") {
+          if (estado.admin) return;
+          estado.processoClienteId = el.getAttribute("data-id");
+          estado.aba = "processos"; setMsg("", "");
+          render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "voltar-processos-cliente") {
+          estado.processoClienteId = ""; setMsg("", "");
+          render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "baixar-arquivo") {
+          baixarArquivo(el.getAttribute("data-caminho"),
+                        el.getAttribute("data-nome"), el);
+        } else if (acao === "editar") {
+          if (!estado.admin) return;
+          var entidadeEd = el.getAttribute("data-entidade");
+          estado.editando[entidadeEd] = el.getAttribute("data-id");
+          var registroEd = registroEditando(entidadeEd);
+          estado.preClienteId = registroEd && registroEd.cliente_id
+            ? registroEd.cliente_id : "";
+          estado.preProcessoId = registroEd && registroEd.processo_id
+            ? registroEd.processo_id : "";
+          estado.preTipoDocumento = "";
+          estado.abaAdmin = {
+            clientes: "clientes", processos: "processos",
+            andamentos: "andamentos", prazos: "prazos",
+            documentos: "documentos", contratos: "financeiro",
+            pagamentos: "financeiro", custas: "financeiro",
+            newsletter_emails: "newsletter"
+          }[entidadeEd] || estado.abaAdmin;
+          estado.confirmarExclusao = ""; setMsg("", "");
+          render();
+          var alvoEd = { contratos: "fin-contratos", pagamentos: "fin-parcelas",
+                         custas: "fin-custas" }[entidadeEd];
+          var elAlvoEd = alvoEd ? document.getElementById(alvoEd) : null;
+          if (elAlvoEd) elAlvoEd.scrollIntoView({ behavior: "smooth", block: "start" });
+          else card.scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (acao === "cancelar-edicao") {
           estado.editando = {}; setMsg("", ""); render();
         } else if (acao === "pedir-exclusao") {
@@ -3085,8 +4470,15 @@
         } else if (acao === "excluir") {
           var entidade = el.getAttribute("data-entidade"), id = el.getAttribute("data-id");
           if (!estado.admin) return;
+          var registroEx = (estado.dados[entidade] || []).filter(function(r){
+            return r.id === id;
+          })[0];
+          var caminhosEx = registroEx
+            ? [registroEx.arquivo_path, registroEx.comprovante_path].filter(Boolean)
+            : [];
           comBotao(el, sb.from(entidade).delete().eq("id", id).then(function(res){
             if (res.error) throw res.error;
+            return Promise.all(caminhosEx.map(removerArquivo));
           })).then(function(){
             estado.confirmarExclusao = "";
             if (estado.editando[entidade] === id) delete estado.editando[entidade];
@@ -3174,6 +4566,25 @@
       });
 
       root.addEventListener("change", function(ev){
+        if (ev.target.id === "filtro-processo-cliente") {
+          estado.filtroProcessoCliente = ev.target.value;
+          setMsg("", "");
+          render();
+        }
+        if (estado.admin && ev.target.name === "cliente_id" && ev.target.form) {
+          var selProcesso = ev.target.form.querySelector('select[name="processo_id"]');
+          if (selProcesso) {
+            var atualProc = selProcesso.value;
+            selProcesso.innerHTML = opcoesProcessosDoCliente(ev.target.value)
+              .map(function(o){
+                return '<option value="' + esc(o[0]) + '"' +
+                  (String(o[0]) === String(atualProc) ? " selected" : "") +
+                  ">" + esc(o[1]) + "</option>";
+              }).join("");
+            if (!processoPertenceAoCliente(atualProc, ev.target.value))
+              selProcesso.value = "";
+          }
+        }
         if (ev.target.id === "msg-cliente") {
           estado.msgClienteId = ev.target.value;
           setMsg("", "");
