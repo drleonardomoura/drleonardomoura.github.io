@@ -519,6 +519,63 @@
       .export-row .btn[disabled]{cursor:not-allowed}
       .locked-note{font-size:.86rem; color:var(--muted-2); margin:-6px 0 18px; line-height:1.6}
 
+      /* ---------- honorários (só administrador) ---------- */
+      .hon-filtros{display:grid; grid-template-columns:2fr 1fr; gap:0 16px}
+      @media (max-width:640px){ .hon-filtros{grid-template-columns:1fr} }
+      .hon-stats{grid-template-columns:repeat(5, 1fr)}
+      .hon-stats .stat{padding:16px 10px}
+      .hon-stats .stat b{font-size:clamp(1.05rem, 2.4vw, 1.45rem); overflow-wrap:anywhere}
+      .hon-stats .stat.vencido{border-color:rgba(232,160,154,.5); background:rgba(160,60,50,.1)}
+      .hon-stats .stat.vencido b{color:#f0c4bf}
+      @media (max-width:900px){ .hon-stats{grid-template-columns:repeat(3, 1fr)} }
+      @media (max-width:640px){
+        .hon-stats{grid-template-columns:1fr 1fr}
+        .hon-stats .stat:last-child{grid-column:1 / -1}
+      }
+      .hon-valores{
+        display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin:14px 0 4px;
+      }
+      .hon-valor{
+        border:1px solid var(--line-soft); border-radius:12px; padding:11px 13px;
+        background:rgba(201,164,92,.05); min-width:0;
+      }
+      .hon-valor b{
+        display:block; color:var(--gold-2); font-size:1rem; line-height:1.3;
+        overflow-wrap:anywhere;
+      }
+      .hon-valor span{font-size:.76rem; color:var(--muted); letter-spacing:.04em}
+      .hon-valor.vencido{border-color:rgba(232,160,154,.5); background:rgba(160,60,50,.1)}
+      .hon-valor.vencido b{color:#f0c4bf}
+      @media (max-width:640px){ .hon-valores{grid-template-columns:1fr 1fr} }
+      .parcela-lista{margin-top:12px; border-top:1px solid var(--line-soft)}
+      .parcela{
+        display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+        gap:6px 16px; padding:10px 0; border-bottom:1px solid var(--line-soft);
+        font-size:.92rem; color:var(--body);
+      }
+      .parcela .parcela-info{min-width:0}
+      .parcela .parcela-info small{display:block; color:var(--muted); font-size:.82rem}
+      .parcela .parcela-valor{font-weight:700; color:var(--text); white-space:nowrap}
+      .parcela .badge-status{margin-left:0}
+      .proj-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 16px; margin-top:14px}
+      @media (max-width:760px){ .proj-grid{grid-template-columns:1fr} }
+      .proj-resultado{
+        border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+        background:rgba(201,164,92,.07); color:var(--body); font-size:.95rem; line-height:1.6;
+      }
+      .proj-resultado b{color:var(--gold-2); font-size:1.12rem}
+      .proj-total{
+        border:1px solid var(--gold); border-radius:14px; padding:18px 20px; margin:0 0 16px;
+        background:linear-gradient(180deg, rgba(201,164,92,.14), rgba(201,164,92,.04));
+        display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 20px;
+      }
+      .proj-total span{color:var(--muted); font-size:.9rem; letter-spacing:.03em}
+      .proj-total b{
+        font-family:"Cormorant Garamond", Georgia, serif; font-weight:600;
+        color:var(--gold-2); font-size:clamp(1.7rem, 5vw, 2.3rem); line-height:1.1;
+        overflow-wrap:anywhere;
+      }
+
       /* ---------- footer ---------- */
       footer{
         margin-top:72px; border-top:1px solid var(--line-soft);
@@ -1317,6 +1374,7 @@
         aba: "dados", abaAdmin: "clientes",
         msg: null, editando: {}, confirmarExclusao: "",
         buscaCliente: "", msgClienteId: "", buscaNewsletter: "", newsletterErro: "",
+        buscaHonorarios: "", filtroHonorarios: "todos", projecoes: {},
         dados: { clientes: [], processos: [], andamentos: [], prazos: [],
                  documentos: [], contratos: [], pagamentos: [], mensagens: [],
                  newsletter_emails: [] },
@@ -1616,9 +1674,11 @@
           root.innerHTML = html;
           return;
         }
+        /* honorários, cobrança e sucumbência são informação interna do
+           escritório: não há aba nem dado disso na área do cliente */
         var abas = [["dados", "Meus dados"], ["processos", "Processos"],
                     ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
-                    ["documentos", "Documentos"], ["honorarios", "Honorários"],
+                    ["documentos", "Documentos"],
                     ["mensagens", "Mensagens"], ["seguranca", "Senha"]];
         html += abasHTML(abas, estado.aba, "aba-cliente");
         html += '<div class="panel-sec">' + secaoCliente(estado.aba, c) + "</div>";
@@ -1697,24 +1757,6 @@
                 (p ? '<p class="meta"><b>Processo:</b> ' + esc(rotuloProcesso(p)) + "</p>" : "") + "</div>";
             }).join("") + "</div>";
         }
-        if (aba === "honorarios") {
-          if (!d.contratos.length) return "<h3>Honorários</h3>" + vazio("Nenhum contrato registrado até o momento.");
-          return "<h3>Honorários</h3><div class=\"item-list\">" + d.contratos.map(function(ct){
-            var pags = d.pagamentos.filter(function(pg){ return pg.contrato_id === ct.id; });
-            var pago = pags.reduce(function(s, pg){ return s + (pg.pago_em ? Number(pg.valor || 0) : 0); }, 0);
-            var aberto = pags.reduce(function(s, pg){ return s + (!pg.pago_em ? Number(pg.valor || 0) : 0); }, 0);
-            return '<div class="item"><h5>' + esc(ct.descricao || "Contrato de honorários") + "</h5>" +
-              '<p class="meta">' +
-                (ct.valor != null ? "<b>Valor do contrato:</b> " + fmtValor(ct.valor) + "<br />" : "") +
-                "<b>Pago:</b> " + fmtValor(pago) + " · <b>Em aberto:</b> " + fmtValor(aberto) + "</p>" +
-              (pags.length ? '<p class="meta" style="margin-top:10px">' + pags.map(function(pg){
-                  return (pg.descricao ? esc(pg.descricao) + " — " : "") + fmtValor(pg.valor) +
-                    (pg.pago_em ? " · pago em " + fmtData(pg.pago_em)
-                                : " · vencimento " + fmtData(pg.vencimento));
-                }).join("<br />") + "</p>" : "") +
-            "</div>";
-          }).join("") + "</div>";
-        }
         if (aba === "mensagens") {
           var thread = d.mensagens.length
             ? '<div class="msg-thread">' + d.mensagens.map(function(m){
@@ -1766,6 +1808,7 @@
         var abas = [["clientes", "Clientes"], ["processos", "Processos"],
                     ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
                     ["documentos", "Documentos"], ["contratos", "Contrato e pagamentos"],
+                    ["honorarios", "Honorários"],
                     ["mensagens", "Mensagens"], ["newsletter", "Newsletter"],
                     ["seguranca", "Acesso do escritório"]];
         html += abasHTML(abas, estado.abaAdmin, "aba-admin");
@@ -1869,6 +1912,296 @@
         setMsg("ok", "Lista exportada em CSV: " + lista.length +
           (lista.length === 1 ? " e-mail." : " e-mails."));
         render();
+      }
+
+      /* ---------- honorários: cobrança e sucumbência ----------
+         Informação interna do escritório, exclusiva do administrador:
+         esta seção só é montada no painel do administrador, não existe
+         na área do cliente e nada daqui entra em mensagem ao cliente. */
+      function hojeISO(){
+        var dt = new Date();
+        function pad(n){ return (n < 10 ? "0" : "") + n; }
+        return dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate());
+      }
+      function num(v){
+        var n = Number(v);
+        return isNaN(n) ? 0 : n;
+      }
+      function situacaoParcela(pg){
+        if (pg.pago_em) return "pago";
+        if (pg.vencimento && String(pg.vencimento).slice(0, 10) < hojeISO()) return "vencido";
+        return "aberto";
+      }
+      function resumoContrato(ct){
+        var pags = estado.dados.pagamentos
+          .filter(function(pg){ return pg.contrato_id === ct.id; })
+          .slice()
+          .sort(function(a, b){
+            var va = a.vencimento || "9999-12-31", vb = b.vencimento || "9999-12-31";
+            if (va !== vb) return va < vb ? -1 : 1;
+            return String(a.descricao || "").localeCompare(String(b.descricao || ""), "pt-BR");
+          });
+        var res = { contrato: ct, parcelas: pags, contratado: num(ct.valor),
+                    temValor: ct.valor != null && ct.valor !== "",
+                    pago: 0, aVencer: 0, vencido: 0, aberto: 0, parcelado: 0,
+                    qtdPagas: 0, qtdVencidas: 0, qtdAbertas: 0,
+                    proximoVencimento: null, vencimentoMaisAntigo: null };
+        pags.forEach(function(pg){
+          var v = num(pg.valor), sit = situacaoParcela(pg);
+          res.parcelado += v;
+          if (sit === "pago") { res.pago += v; res.qtdPagas++; }
+          else {
+            res.aberto += v; res.qtdAbertas++;
+            if (sit === "vencido") {
+              res.vencido += v; res.qtdVencidas++;
+              if (!res.vencimentoMaisAntigo || pg.vencimento < res.vencimentoMaisAntigo)
+                res.vencimentoMaisAntigo = pg.vencimento;
+            } else {
+              res.aVencer += v;
+              if (pg.vencimento &&
+                  (!res.proximoVencimento || pg.vencimento < res.proximoVencimento))
+                res.proximoVencimento = pg.vencimento;
+            }
+          }
+        });
+        res.quitado = pags.length > 0 && res.qtdAbertas === 0;
+        res.semParcelas = pags.length === 0;
+        res.aParcelar = res.temValor ? res.contratado - res.parcelado : null;
+        return res;
+      }
+      function textoBuscaContrato(res){
+        var ct = res.contrato, c = clientePorId(ct.cliente_id);
+        var p = ct.processo_id ? processoPorId(ct.processo_id) : null;
+        return ((c ? c.nome : "") + " " + (ct.descricao || "") + " " +
+                (p ? rotuloProcesso(p) + " " + (p.objeto || "") : "")).toLowerCase();
+      }
+      function resumosFiltrados(){
+        var busca = estado.buscaHonorarios.trim().toLowerCase();
+        var filtro = estado.filtroHonorarios;
+        return estado.dados.contratos.map(resumoContrato).filter(function(res){
+          if (busca && textoBuscaContrato(res).indexOf(busca) === -1) return false;
+          if (filtro === "vencidos") return res.qtdVencidas > 0;
+          if (filtro === "aberto") return res.qtdAbertas > 0;
+          if (filtro === "pagos") return res.quitado;
+          if (filtro === "sem-parcelas") return res.semParcelas;
+          return true;
+        }).sort(function(a, b){
+          function grupo(res){
+            if (res.qtdVencidas) return 0;
+            if (res.qtdAbertas) return 1;
+            if (res.semParcelas) return 2;
+            return 3;
+          }
+          var ga = grupo(a), gb = grupo(b);
+          if (ga !== gb) return ga - gb;
+          var da = a.vencimentoMaisAntigo || a.proximoVencimento || "9999-12-31";
+          var db = b.vencimentoMaisAntigo || b.proximoVencimento || "9999-12-31";
+          if (da !== db) return da < db ? -1 : 1;
+          var ca = clientePorId(a.contrato.cliente_id), cb = clientePorId(b.contrato.cliente_id);
+          return String(ca ? ca.nome : "").localeCompare(String(cb ? cb.nome : ""), "pt-BR");
+        });
+      }
+      function totaisHonorariosHTML(resumos){
+        var t = { contratado: 0, pago: 0, aVencer: 0, vencido: 0, aberto: 0 };
+        resumos.forEach(function(res){
+          t.contratado += res.contratado; t.pago += res.pago;
+          t.aVencer += res.aVencer; t.vencido += res.vencido; t.aberto += res.aberto;
+        });
+        return '<p class="meta" style="color:var(--muted);font-size:.87rem;margin:0 0 10px">' +
+            "Totais dos " + resumos.length +
+            (resumos.length === 1 ? " contrato exibido" : " contratos exibidos") +
+            " · em aberto soma as parcelas não pagas (a vencer + vencidas)</p>" +
+          '<div class="stats hon-stats">' +
+            '<div class="stat"><b>' + fmtValor(t.contratado) + "</b><span>Contratado</span></div>" +
+            '<div class="stat"><b>' + fmtValor(t.pago) + "</b><span>Pago</span></div>" +
+            '<div class="stat"><b>' + fmtValor(t.aVencer) + "</b><span>A vencer</span></div>" +
+            '<div class="stat vencido"><b>' + fmtValor(t.vencido) + "</b><span>Vencido</span></div>" +
+            '<div class="stat"><b>' + fmtValor(t.aberto) + "</b><span>Em aberto</span></div>" +
+          "</div>";
+      }
+      function parcelaHTML(pg){
+        var sit = situacaoParcela(pg);
+        var detalhe, rotulo, classe;
+        if (sit === "pago") {
+          detalhe = "Pago em " + fmtData(pg.pago_em) +
+            (pg.vencimento ? " · vencimento " + fmtData(pg.vencimento) : "");
+          rotulo = "pago"; classe = "ok";
+        } else if (sit === "vencido") {
+          detalhe = "Vencimento " + fmtData(pg.vencimento);
+          rotulo = "vencido"; classe = "pendente";
+        } else {
+          detalhe = pg.vencimento
+            ? (String(pg.vencimento).slice(0, 10) === hojeISO()
+                ? "Vence hoje, " + fmtData(pg.vencimento)
+                : "Vencimento " + fmtData(pg.vencimento))
+            : "Sem vencimento registrado";
+          rotulo = "em aberto"; classe = "";
+        }
+        return '<div class="parcela"><span class="parcela-info">' +
+            esc(pg.descricao || "Parcela") + "<small>" + esc(detalhe) + "</small></span>" +
+            '<span class="parcela-valor">' + fmtValor(pg.valor) + "</span>" +
+            badge(rotulo, classe) + "</div>";
+      }
+      function listaHonorariosHTML(){
+        if (!estado.dados.contratos.length)
+          return vazio("Nenhum contrato registrado. Registre o contrato e as parcelas na aba Contrato e pagamentos para acompanhar a cobrança aqui.");
+        var resumos = resumosFiltrados();
+        if (!resumos.length)
+          return vazio("Nenhum contrato encontrado para essa busca e esse filtro.");
+        return '<div class="item-list">' + resumos.map(function(res){
+          var ct = res.contrato, c = clientePorId(ct.cliente_id);
+          var p = ct.processo_id ? processoPorId(ct.processo_id) : null;
+          var selo = res.qtdVencidas
+            ? badge(res.qtdVencidas + (res.qtdVencidas === 1 ? " parcela vencida" : " parcelas vencidas"), "pendente")
+            : res.quitado ? badge("quitado", "ok")
+            : res.semParcelas ? badge("sem parcelas", "pendente")
+            : badge("em aberto");
+          return '<div class="item"><h5>' + esc(c ? c.nome : "Cliente não identificado") +
+              " — " + esc(ct.descricao || "Contrato de honorários") + selo + "</h5>" +
+            '<p class="meta">' +
+              (p ? "<b>Processo:</b> " + esc(rotuloProcesso(p)) + "<br />" : "") +
+              (res.proximoVencimento
+                ? "<b>Próximo vencimento:</b> " + fmtData(res.proximoVencimento) + "<br />" : "") +
+              (res.aParcelar != null && Math.abs(res.aParcelar) > 0.005
+                ? "<b>" + (res.aParcelar > 0 ? "Ainda a parcelar" : "Parcelas acima do contratado") +
+                  ":</b> " + fmtValor(Math.abs(res.aParcelar)) + "<br />" : "") +
+              "<b>Parcelas:</b> " + res.parcelas.length +
+              (res.parcelas.length
+                ? " (" + res.qtdPagas + (res.qtdPagas === 1 ? " paga" : " pagas") +
+                  " · " + res.qtdAbertas + (res.qtdAbertas === 1 ? " em aberto" : " em aberto") + ")"
+                : "") +
+            "</p>" +
+            '<div class="hon-valores">' +
+              '<div class="hon-valor"><b>' + (res.temValor ? fmtValor(res.contratado) : "—") +
+                "</b><span>Contratado</span></div>" +
+              '<div class="hon-valor"><b>' + fmtValor(res.pago) + "</b><span>Pago</span></div>" +
+              '<div class="hon-valor"><b>' + fmtValor(res.aberto) + "</b><span>Em aberto</span></div>" +
+              '<div class="hon-valor' + (res.vencido > 0 ? " vencido" : "") + '"><b>' +
+                fmtValor(res.vencido) + "</b><span>Vencido</span></div>" +
+            "</div>" +
+            (res.parcelas.length
+              ? '<div class="parcela-lista">' + res.parcelas.map(parcelaHTML).join("") + "</div>"
+              : '<p class="meta" style="margin-top:10px">Sem parcelas registradas: o valor contratado entra no total contratado, ' +
+                "mas não no em aberto, até as parcelas serem lançadas na aba Contrato e pagamentos.</p>") +
+          "</div>";
+        }).join("") + "</div>";
+      }
+
+      /* projeção de sucumbência: cálculo interno, por processo, a
+         partir da base e do percentual informados pelo administrador
+         nesta consulta. Não altera o cadastro do processo, não é
+         exibida ao cliente e não entra em nenhuma mensagem. */
+      function projecaoDoProcesso(p){
+        if (!estado.projecoes[p.id]) {
+          var causa = p.valor_causa != null ? p.valor_causa : p.valor_da_causa;
+          var condenacao = p.valor_condenacao != null ? p.valor_condenacao
+            : p.valor_da_condenacao;
+          var percentual = p.percentual_sucumbencia != null ? p.percentual_sucumbencia
+            : p.sucumbencia_percentual;
+          estado.projecoes[p.id] = {
+            baseTipo: condenacao != null ? "condenacao" : "causa",
+            valor: valorInput(condenacao != null ? condenacao : causa),
+            percentual: percentual == null ? "" : String(percentual).replace(".", ",")
+          };
+        }
+        return estado.projecoes[p.id];
+      }
+      function valorProjetado(p){
+        var proj = projecaoDoProcesso(p);
+        var base = parseValor(proj.valor), percentual = parseValor(proj.percentual);
+        if (base == null || percentual == null || base < 0 ||
+            percentual < 0 || percentual > 100) return null;
+        return { base: base, percentual: percentual,
+                 projetado: base * percentual / 100, baseTipo: proj.baseTipo };
+      }
+      function fmtPercentual(v){
+        return Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+      }
+      function resultadoProjecaoHTML(p){
+        var r = valorProjetado(p);
+        if (!r)
+          return "Informe o valor da base e o percentual estimado (de 0% a 100%) " +
+                 "para ver a sucumbência projetada deste processo.";
+        return "Sucumbência projetada: <b>" + fmtValor(r.projetado) + "</b><br />" +
+          fmtPercentual(r.percentual) + " sobre " +
+          (r.baseTipo === "condenacao" ? "o valor da condenação" : "o valor da causa") +
+          " de " + fmtValor(r.base) + ".";
+      }
+      function processosProjecao(){
+        var busca = estado.buscaHonorarios.trim().toLowerCase();
+        return estado.dados.processos.filter(function(p){
+          if (!busca) return true;
+          var c = clientePorId(p.cliente_id);
+          return ((c ? c.nome : "") + " " + (p.numero || "") + " " + (p.objeto || "") +
+                  " " + (p.area || "") + " " + (p.partes || ""))
+            .toLowerCase().indexOf(busca) > -1;
+        }).slice().sort(function(a, b){
+          var ea = a.status === "encerrado" ? 1 : 0, eb = b.status === "encerrado" ? 1 : 0;
+          if (ea !== eb) return ea - eb;
+          return String(a.numero || a.objeto || "")
+            .localeCompare(String(b.numero || b.objeto || ""), "pt-BR");
+        });
+      }
+      function totalProjetado(){
+        var total = 0, comProjecao = 0;
+        processosProjecao().forEach(function(p){
+          var r = valorProjetado(p);
+          if (r) { total += r.projetado; comProjecao++; }
+        });
+        return { total: total, comProjecao: comProjecao };
+      }
+      function totalProjecaoHTML(){
+        var t = totalProjetado();
+        return "<span>Total projetado de sucumbência" +
+            (t.comProjecao
+              ? " · " + t.comProjecao + (t.comProjecao === 1 ? " processo" : " processos")
+              : " · nenhum processo projetado ainda") + "</span>" +
+          "<b>" + fmtValor(t.total) + "</b>";
+      }
+      function listaProjecaoHTML(){
+        if (!estado.dados.processos.length)
+          return vazio("Nenhum processo cadastrado. Cadastre o processo na aba Processos para projetar a sucumbência aqui.");
+        var lista = processosProjecao();
+        if (!lista.length)
+          return vazio("Nenhum processo encontrado para essa busca.");
+        return '<div class="item-list">' + lista.map(function(p){
+          var c = clientePorId(p.cliente_id);
+          var proj = projecaoDoProcesso(p);
+          return '<div class="item"><h5>' + esc(p.numero || p.objeto || "Processo") +
+              (c ? " — " + esc(c.nome) : "") +
+              (p.status ? badge(p.status) : "") + "</h5>" +
+            '<p class="meta">' +
+              (p.objeto && p.numero ? "<b>Objeto:</b> " + esc(p.objeto) + "<br />" : "") +
+              (p.area ? "<b>Área:</b> " + esc(p.area) + "<br />" : "") +
+              (p.partes ? "<b>Partes:</b> " + esc(p.partes) : "") +
+            "</p>" +
+            '<div class="proj-grid">' +
+              '<div class="cliente-field"><label for="proj-base-' + esc(p.id) + '">Base de cálculo</label>' +
+                '<select id="proj-base-' + esc(p.id) + '" data-proj-campo="baseTipo" data-proj-id="' + esc(p.id) + '">' +
+                  '<option value="causa"' + (proj.baseTipo === "causa" ? " selected" : "") + ">Valor da causa</option>" +
+                  '<option value="condenacao"' + (proj.baseTipo === "condenacao" ? " selected" : "") + ">Valor da condenação</option>" +
+                "</select></div>" +
+              '<div class="cliente-field"><label for="proj-valor-' + esc(p.id) + '">Valor da base (R$)</label>' +
+                '<input id="proj-valor-' + esc(p.id) + '" type="text" inputmode="decimal" placeholder="0,00" ' +
+                  'value="' + esc(proj.valor) + '" data-proj-campo="valor" data-proj-id="' + esc(p.id) + '" /></div>' +
+              '<div class="cliente-field"><label for="proj-percentual-' + esc(p.id) + '">Percentual estimado (%)</label>' +
+                '<input id="proj-percentual-' + esc(p.id) + '" type="text" inputmode="decimal" placeholder="Ex.: 10" ' +
+                  'value="' + esc(proj.percentual) + '" data-proj-campo="percentual" data-proj-id="' + esc(p.id) + '" /></div>' +
+            "</div>" +
+            '<div class="proj-resultado" data-proj-resultado="' + esc(p.id) + '">' +
+              resultadoProjecaoHTML(p) + "</div>" +
+          "</div>";
+        }).join("") + "</div>";
+      }
+      function atualizarHonorarios(){
+        var totais = document.getElementById("hon-totais");
+        if (totais) totais.innerHTML = totaisHonorariosHTML(resumosFiltrados());
+        var lista = document.getElementById("lista-honorarios");
+        if (lista) lista.innerHTML = listaHonorariosHTML();
+        var projecao = document.getElementById("lista-projecao");
+        if (projecao) projecao.innerHTML = listaProjecaoHTML();
+        var total = document.getElementById("proj-total");
+        if (total) total.innerHTML = totalProjecaoHTML();
       }
 
       function secaoAdmin(aba){
@@ -2128,6 +2461,38 @@
                 acoesItem("pagamentos", pg.id) + "</div>";
             }).join("") + "</div>" : vazio("Nenhum pagamento registrado."));
         }
+        if (aba === "honorarios") {
+          if (!estado.admin)
+            return "<h3>Honorários</h3>" +
+              vazio("Esta é uma área interna do escritório, exclusiva do administrador.");
+          return "<h3>Honorários</h3>" +
+            "<p>Cobrança dos honorários contratuais e projeção de sucumbência, " +
+            "para controle interno do escritório. Os contratos e as parcelas vêm " +
+            "dos registros já lançados na aba Contrato e pagamentos.</p>" +
+            '<div class="hon-filtros">' +
+              '<div class="cliente-field search-row"><label for="busca-honorarios">Buscar</label>' +
+              '<input id="busca-honorarios" type="search" value="' + esc(estado.buscaHonorarios) +
+              '" placeholder="Cliente, contrato ou processo" /></div>' +
+              '<div class="cliente-field search-row"><label for="filtro-honorarios">Situação da cobrança</label>' +
+              '<select id="filtro-honorarios">' +
+                [["todos", "Todos os contratos"], ["vencidos", "Com parcela vencida"],
+                 ["aberto", "Com valor em aberto"], ["pagos", "Quitados"],
+                 ["sem-parcelas", "Sem parcelas registradas"]].map(function(o){
+                  return '<option value="' + o[0] + '"' +
+                    (estado.filtroHonorarios === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+                }).join("") +
+              "</select></div>" +
+            "</div>" +
+            '<div id="hon-totais">' + totaisHonorariosHTML(resumosFiltrados()) + "</div>" +
+            "<h4>Cobrança de honorários contratuais</h4>" +
+            '<div id="lista-honorarios">' + listaHonorariosHTML() + "</div>" +
+            "<h4>Projeção de sucumbência</h4>" +
+            "<p>Estimativa interna, processo a processo: informe o valor da causa " +
+            "ou da condenação e o percentual estimado. A projeção é calculada na hora, " +
+            "para planejamento do escritório, e não altera o cadastro do processo.</p>" +
+            '<div class="proj-total" id="proj-total">' + totalProjecaoHTML() + "</div>" +
+            '<div id="lista-projecao">' + listaProjecaoHTML() + "</div>";
+        }
         if (aba === "mensagens") {
           if (!d.clientes.length) return "<h3>Mensagens</h3>" + vazio("Cadastre um cliente para trocar mensagens.");
           if (!estado.msgClienteId || !clientePorId(estado.msgClienteId))
@@ -2238,6 +2603,11 @@
         }
         estado.dados.newsletter_emails = [];
         estado.newsletterErro = "";
+        /* contratos, pagamentos, cobrança e sucumbência são internos do
+           escritório: nem são carregados na sessão do cliente */
+        estado.dados.contratos = []; estado.dados.pagamentos = [];
+        estado.buscaHonorarios = ""; estado.filtroHonorarios = "todos";
+        estado.projecoes = {};
         /* o vínculo já nasce no cadastro, quando o administrador cria o
            acesso; a função do banco fica como reserva para fichas antigas */
         return sb.rpc("vincular_cliente").then(function(){}, function(){})
@@ -2255,13 +2625,12 @@
             return Promise.all([
               buscar("processos", "criado_em", false), buscar("andamentos", "data", false),
               buscar("prazos", "data_hora", true), buscar("documentos", "criado_em", false),
-              buscar("contratos", "criado_em", false), buscar("pagamentos", "vencimento", true),
               buscar("mensagens", "criado_em", true)
             ]).then(function(r){
               estado.dados.processos = r[0]; estado.dados.andamentos = r[1];
               estado.dados.prazos = r[2]; estado.dados.documentos = r[3];
-              estado.dados.contratos = r[4]; estado.dados.pagamentos = r[5];
-              estado.dados.mensagens = r[6];
+              estado.dados.contratos = []; estado.dados.pagamentos = [];
+              estado.dados.mensagens = r[4];
             });
           });
       }
@@ -2442,6 +2811,16 @@
 
       function tratarSubmit(form, botao){
         var d = dadosForm(form);
+        /* formulários internos do escritório — clientes, processos,
+           contratos, pagamentos, newsletter e respostas — só existem
+           para o administrador; ao cliente restam os formulários dele */
+        var formulariosDoAdministrador = ["form-clientes", "form-processos",
+          "form-andamentos", "form-prazos", "form-documentos", "form-contratos",
+          "form-pagamentos", "form-newsletter", "form-resposta"];
+        if (formulariosDoAdministrador.indexOf(form.id) > -1 && !estado.admin) {
+          setMsg("erro", "Esta é uma área interna do escritório, exclusiva do administrador.");
+          render(); return;
+        }
         switch (form.id) {
           case "form-login": entrar(d.login, d.senha, botao); return;
 
@@ -2675,16 +3054,22 @@
             estado.editando = {}; estado.confirmarExclusao = "";
             estado.dados.newsletter_emails = []; estado.buscaNewsletter = "";
             estado.newsletterErro = "";
+            estado.dados.contratos = []; estado.dados.pagamentos = [];
+            estado.buscaHonorarios = ""; estado.filtroHonorarios = "todos";
+            estado.projecoes = {};
             setMsg("ok", "Sessão encerrada.");
             render();
           });
         } else if (acao === "aba-cliente" || acao === "aba-admin") {
+          /* abas do administrador, inclusive Honorários, só para ele */
+          if (acao === "aba-admin" && !estado.admin) return;
           if (acao === "aba-cliente") estado.aba = el.getAttribute("data-aba");
           else estado.abaAdmin = el.getAttribute("data-aba");
           estado.editando = {}; estado.confirmarExclusao = ""; setMsg("", "");
           render();
           card.scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (acao === "editar") {
+          if (!estado.admin) return;
           estado.editando[el.getAttribute("data-entidade")] = el.getAttribute("data-id");
           estado.confirmarExclusao = ""; setMsg("", "");
           render();
@@ -2692,13 +3077,14 @@
         } else if (acao === "cancelar-edicao") {
           estado.editando = {}; setMsg("", ""); render();
         } else if (acao === "pedir-exclusao") {
+          if (!estado.admin) return;
           estado.confirmarExclusao = el.getAttribute("data-entidade") + ":" + el.getAttribute("data-id");
           render();
         } else if (acao === "cancelar-exclusao") {
           estado.confirmarExclusao = ""; render();
         } else if (acao === "excluir") {
           var entidade = el.getAttribute("data-entidade"), id = el.getAttribute("data-id");
-          if (entidade === "newsletter_emails" && !estado.admin) return;
+          if (!estado.admin) return;
           comBotao(el, sb.from(entidade).delete().eq("id", id).then(function(res){
             if (res.error) throw res.error;
           })).then(function(){
@@ -2730,12 +3116,14 @@
           if (!estado.admin) return;
           exportarNewsletter(el.getAttribute("data-escopo") || "todos");
         } else if (acao === "aprovar-andamento") {
+          if (!estado.admin) return;
           comBotao(el, sb.from("andamentos").update({ aprovado: true })
             .eq("id", el.getAttribute("data-id")).then(function(res){
               if (res.error) throw res.error;
             })).then(function(){ return recarregar("Andamento aprovado e publicado na página do cliente."); })
             .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
         } else if (acao === "aprovar-mensagem") {
+          if (!estado.admin) return;
           comBotao(el, sb.from("andamentos").update({ mensagem_aprovada: true })
             .eq("id", el.getAttribute("data-id")).then(function(res){
               if (res.error) throw res.error;
@@ -2743,6 +3131,7 @@
               return recarregar("Mensagem aprovada. O envio é feito pelo botão de WhatsApp, com conferência antes de enviar.");
             }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
         } else if (acao === "marcar-enviada") {
+          if (!estado.admin) return;
           comBotao(el, sb.from("andamentos")
             .update({ mensagem_enviada_em: new Date().toISOString() })
             .eq("id", el.getAttribute("data-id")).then(function(res){
@@ -2763,6 +3152,25 @@
           var listaN = document.getElementById("lista-newsletter");
           if (listaN) listaN.innerHTML = listaNewsletterHTML();
         }
+        if (ev.target.id === "busca-honorarios" && estado.admin) {
+          estado.buscaHonorarios = ev.target.value;
+          atualizarHonorarios();
+        }
+        var projCampo = ev.target.getAttribute &&
+          ev.target.getAttribute("data-proj-campo");
+        if (projCampo && estado.admin) {
+          var projId = ev.target.getAttribute("data-proj-id");
+          var processo = processoPorId(projId);
+          if (!processo) return;
+          projecaoDoProcesso(processo)[projCampo] = ev.target.value;
+          var resultados = root.querySelectorAll("[data-proj-resultado]");
+          for (var i = 0; i < resultados.length; i++) {
+            if (resultados[i].getAttribute("data-proj-resultado") === projId)
+              resultados[i].innerHTML = resultadoProjecaoHTML(processo);
+          }
+          var total = document.getElementById("proj-total");
+          if (total) total.innerHTML = totalProjecaoHTML();
+        }
       });
 
       root.addEventListener("change", function(ev){
@@ -2770,6 +3178,23 @@
           estado.msgClienteId = ev.target.value;
           setMsg("", "");
           render();
+        }
+        if (ev.target.id === "filtro-honorarios" && estado.admin) {
+          estado.filtroHonorarios = ev.target.value;
+          atualizarHonorarios();
+        }
+        /* o seletor da base da projeção também dispara "change" */
+        var projCampo = ev.target.getAttribute &&
+          ev.target.getAttribute("data-proj-campo");
+        if (projCampo === "baseTipo" && estado.admin) {
+          var processo = processoPorId(ev.target.getAttribute("data-proj-id"));
+          if (!processo) return;
+          projecaoDoProcesso(processo).baseTipo = ev.target.value;
+          var resultados = root.querySelectorAll("[data-proj-resultado]");
+          for (var i = 0; i < resultados.length; i++) {
+            if (resultados[i].getAttribute("data-proj-resultado") === processo.id)
+              resultados[i].innerHTML = resultadoProjecaoHTML(processo);
+          }
         }
       });
 
