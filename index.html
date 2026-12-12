@@ -1211,20 +1211,31 @@
         });
       }
 
+      /* retorno do link de recuperação de senha do Supabase: os dados de
+         acesso chegam na própria URL (ex.: #access_token=...&type=recovery,
+         ?code=... ou #/area-do-cliente#access_token=...). Nesse caso a
+         página abre direto na área do cliente, onde o formulário de nova
+         senha é mostrado — nunca na página inicial. */
+      function temRetornoDeAcesso(){
+        var bruto = (window.location.search || "") + " " + (window.location.hash || "");
+        return /(?:^|[?#& ])(?:access_token|refresh_token|token_hash|code|error_code|error_description)=/.test(bruto) ||
+               /(?:^|[?#& ])type=(?:recovery|invite|signup)(?:&|$| )/.test(bruto);
+      }
+
       function route(){
         var hash = window.location.hash || "";
+        if (temRetornoDeAcesso() || hash.indexOf("#/area-do-cliente") === 0) {
+          showView("view-cliente");
+          document.title = "Área do cliente — Leonardo Moura da Costa";
+          window.scrollTo({top:0, behavior:"instant"});
+          document.getElementById("cliente-title").focus({preventScroll:true});
+          return;
+        }
         if (hash === "#/trajetoria") {
           showView("view-trajetoria");
           document.title = "Trajetória — Leonardo Moura da Costa";
           window.scrollTo({top:0, behavior:"instant"});
           document.getElementById("trajetoria-title").focus({preventScroll:true});
-          return;
-        }
-        if (hash === "#/area-do-cliente") {
-          showView("view-cliente");
-          document.title = "Área do cliente — Leonardo Moura da Costa";
-          window.scrollTo({top:0, behavior:"instant"});
-          document.getElementById("cliente-title").focus({preventScroll:true});
           return;
         }
         var mArea = hash.match(/^#\/area\/([\w-]+)$/);
@@ -1267,10 +1278,14 @@
        Acesso por login e senha, criados pelo escritório: no cadastro do
        cliente, o administrador define o login e a senha temporária, que o
        cliente pode trocar depois na própria página. Nada é enviado por
-       e-mail. Por dentro, cada login vira um endereço interno do Supabase
-       (login@acesso.leonardomoura.adv.br), guardado na ficha do cliente;
-       o login "leonardo" é o do administrador. Cliente: somente os
-       próprios dados, conforme as regras do banco. */
+       e-mail ao cliente, e o login do cliente nunca é o CPF dele. Por
+       dentro, cada login vira um endereço interno do Supabase
+       (login@acesso.leonardomoura.adv.br), guardado na ficha do cliente.
+       O login do administrador é o CPF dele, reconhecido por uma
+       verificação criptográfica (o número não fica escrito nesta página)
+       e ligado ao e-mail de administrador do Supabase; a senha dele é a
+       que ele define pelo link de recuperação ou troca no painel.
+       Cliente: somente os próprios dados, conforme as regras do banco. */
     (function(){
       "use strict";
       var SUPABASE_URL = "https://civmfatiqodqwdpdhkdv.supabase.co";
@@ -1294,6 +1309,7 @@
       var estado = {
         usuario: null, admin: false, carregando: false,
         loginDigitado: "",
+        recuperacao: false, recuperacaoPronta: false, recuperacaoFalhou: false,
         aba: "dados", abaAdmin: "clientes",
         msg: null, editando: {}, confirmarExclusao: "",
         buscaCliente: "", msgClienteId: "",
@@ -1365,6 +1381,15 @@
           return "Sem conexão com o servidor de acesso. Verifique a internet e tente novamente.";
         if (baixo.indexOf("already registered") > -1 || baixo.indexOf("already exists") > -1)
           return "Este login já existe. Escolha outro login para o cliente.";
+        if (baixo.indexOf("expired") > -1 || baixo.indexOf("invalid token") > -1 ||
+            baixo.indexOf("token has expired") > -1 || baixo.indexOf("otp_expired") > -1 ||
+            baixo.indexOf("auth session missing") > -1 || baixo.indexOf("session missing") > -1 ||
+            baixo.indexOf("access_denied") > -1)
+          return "O link de recuperação expirou ou já foi usado. Solicite um novo link e tente novamente.";
+        if (baixo.indexOf("different from the old") > -1 || baixo.indexOf("should be different") > -1)
+          return "A nova senha precisa ser diferente da senha atual.";
+        if (baixo.indexOf("weak password") > -1 || baixo.indexOf("password is too weak") > -1)
+          return "Senha fraca demais. Use pelo menos 8 caracteres, misturando letras e números.";
         return "Não foi possível concluir: " + m;
       }
 
@@ -1459,8 +1484,13 @@
       }
 
       /* ---------- tela de acesso ---------- */
+      function tituloCliente(texto){
+        var t = document.getElementById("cliente-title");
+        if (t) t.textContent = texto;
+      }
       function renderLogin(){
         card.classList.remove("wide");
+        tituloCliente("Área do cliente");
         if (intro) intro.style.display = "";
         var html = msgHTML();
         if (!sb) {
@@ -1485,6 +1515,63 @@
         root.innerHTML = html;
         var foco = document.getElementById("f-login");
         if (foco && window.location.hash === "#/area-do-cliente") foco.focus({ preventScroll: true });
+      }
+
+      /* ---------- retorno do link de recuperação: definir a senha ---------- */
+      function mostrarAreaCliente(){
+        ["view-home", "view-trajetoria", "view-cliente", "view-detail"].forEach(function(v){
+          var el = document.getElementById(v);
+          if (el) el.classList.toggle("active", v === "view-cliente");
+        });
+        document.title = "Área do cliente — Leonardo Moura da Costa";
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      function limparUrlDeAcesso(){
+        try {
+          window.history.replaceState(null, "",
+            window.location.pathname + "#/area-do-cliente");
+        } catch (e) { /* mantém a URL como está */ }
+      }
+      function renderRecuperacao(){
+        card.classList.remove("wide");
+        tituloCliente("Definir nova senha");
+        if (intro) intro.style.display = "none";
+        var html = msgHTML();
+        if (estado.recuperacaoFalhou) {
+          html += '<p class="form-msg erro">Não foi possível validar o link de recuperação. ' +
+            'Ele pode ter expirado ou já ter sido usado. Solicite um novo link e clique nele ' +
+            'para definir a sua senha.</p>' +
+            '<div class="login-actions">' +
+              '<button class="btn btn-gold btn-block" type="button" data-action="ir-login">Ir para a tela de entrada</button>' +
+            "</div>";
+          root.innerHTML = html;
+          return;
+        }
+        if (!estado.recuperacaoPronta) {
+          html += '<p class="form-msg">Validando o link de recuperação…</p>';
+          root.innerHTML = html;
+          return;
+        }
+        html +=
+          '<p class="intro" style="display:block">Você chegou pelo link de recuperação. ' +
+          'Defina abaixo a senha do seu acesso. Depois de salvar, você volta à tela de ' +
+          'entrada e entra com o seu login e essa nova senha.</p>' +
+          '<form id="form-recuperacao" novalidate>' +
+            campo("nova_senha", "Nova senha", "",
+                  { tipo: "password", placeholder: "Sua nova senha",
+                    autocomplete: "new-password", required: true,
+                    hint: "Pelo menos 8 caracteres." }) +
+            campo("confirma_senha", "Confirmar a nova senha", "",
+                  { tipo: "password", placeholder: "Repita a nova senha",
+                    autocomplete: "new-password", required: true }) +
+            '<div class="login-actions">' +
+              '<button class="btn btn-gold btn-block" type="submit">Salvar nova senha</button>' +
+              '<button class="btn btn-ghost btn-block" type="button" data-action="ir-login">Cancelar e ir para a tela de entrada</button>' +
+            "</div>" +
+          "</form>";
+        root.innerHTML = html;
+        var foco = document.getElementById("f-nova_senha");
+        if (foco) foco.focus({ preventScroll: true });
       }
 
       function topoPainel(quemHTML){
@@ -1655,7 +1742,7 @@
         var sugestoes = d.andamentos.filter(function(a){
           return a.mensagem_sugerida && !a.mensagem_enviada_em;
         }).length;
-        var html = topoPainel("Administrador · <b>Leonardo Moura</b> · login leonardo");
+        var html = topoPainel("Administrador · <b>Leonardo Moura</b>");
         html += msgHTML();
         html += '<div class="stats">' +
           '<div class="stat"><b>' + d.clientes.length + "</b><span>Clientes</span></div>" +
@@ -1712,7 +1799,7 @@
                         { disabled: true, hint: "Criado no cadastro do cliente." })
                 : campo("login", "Login do cliente", "",
                         { placeholder: "Ex.: maria.silva", autocomplete: "off", required: true,
-                          hint: "Sem espaços e sem acento: letras, números, ponto, hífen ou sublinhado." }) +
+                          hint: "Sem espaços e sem acento: letras, números, ponto, hífen ou sublinhado. Nunca use o CPF do cliente como login." }) +
                   campo("senha_temporaria", "Senha temporária", "",
                         { tipo: "password", autocomplete: "new-password", required: true,
                           hint: "Pelo menos 8 caracteres. Passe ao cliente junto com o login." })) +
@@ -1736,8 +1823,8 @@
         }
         if (aba === "seguranca") {
           return "<h3>Minha senha</h3>" +
-            "<p>Troque a senha do seu acesso de administrador (login leonardo). " +
-            "Nos próximos acessos, entre com o login leonardo e a nova senha.</p>" +
+            "<p>Troque a senha do seu acesso de administrador. " +
+            "Nos próximos acessos, entre com o seu CPF e a nova senha.</p>" +
             '<form id="form-senha" novalidate><div class="form-grid">' +
               campo("nova_senha", "Nova senha", "", { tipo: "password", autocomplete: "new-password", hint: "Pelo menos 8 caracteres." }) +
               campo("confirma_senha", "Confirmar a senha", "", { tipo: "password", autocomplete: "new-password" }) +
@@ -1975,7 +2062,8 @@
       }
 
       function render(){
-        if (!estado.usuario) renderLogin();
+        if (estado.recuperacao) renderRecuperacao();
+        else if (!estado.usuario) renderLogin();
         else if (estado.admin) renderAdmin();
         else renderCliente();
       }
@@ -2068,23 +2156,53 @@
       var DOMINIO_ACESSO = "acesso.leonardomoura.adv.br";
       function normalizarLogin(v){ return String(v || "").trim().toLowerCase(); }
       function loginValido(login){ return /^[a-z0-9][a-z0-9._-]*$/.test(login); }
+      function pareceCpf(login){
+        return /^[\d.\-\s]+$/.test(login) && digitos(login).length === 11;
+      }
       function emailDoLogin(login){
         login = normalizarLogin(login);
         if (login.indexOf("@") > -1) return login;
-        if (login === "leonardo") return ADMIN_EMAIL;
         return login + "@" + DOMINIO_ACESSO;
       }
       function loginDoEmail(email){
         email = String(email || "").toLowerCase();
-        if (email === ADMIN_EMAIL) return "leonardo";
+        if (email === ADMIN_EMAIL) return "administrador";
         var sufixo = "@" + DOMINIO_ACESSO;
         if (email.slice(-sufixo.length) === sufixo) return email.slice(0, -sufixo.length);
         return email;
       }
 
+      /* o login do administrador é o CPF dele: a conferência é feita por
+         PBKDF2 sobre os 11 dígitos, para o número não ficar escrito no
+         código da página. Aceita o CPF com ou sem pontuação. */
+      var ADMIN_LOGIN_PBKDF2 =
+        "b30b99e41b144890779dbb930143a282fc6892a2bb9eb6136fc6a9de3ea8fb51";
+      function ehLoginDoAdministrador(login){
+        if (!pareceCpf(login)) return Promise.resolve(false);
+        var dig = digitos(login);
+        if (!window.crypto || !window.crypto.subtle || !window.TextEncoder)
+          return Promise.resolve(true); /* sem criptografia no navegador, tenta o acesso de administrador */
+        var enc = new TextEncoder();
+        return window.crypto.subtle.importKey(
+          "raw", enc.encode(dig), "PBKDF2", false, ["deriveBits"]
+        ).then(function(chave){
+          return window.crypto.subtle.deriveBits({
+            name: "PBKDF2",
+            salt: enc.encode("leonardo-moura-area-cliente-admin-v1"),
+            iterations: 120000, hash: "SHA-256"
+          }, chave, 256);
+        }).then(function(bits){
+          var hex = Array.prototype.map.call(new Uint8Array(bits), function(b){
+            return ("0" + b.toString(16)).slice(-2);
+          }).join("");
+          return hex === ADMIN_LOGIN_PBKDF2;
+        }).catch(function(){ return true; });
+      }
+
       function entrar(login, senha, botao){
-        login = normalizarLogin(login);
-        estado.loginDigitado = login;
+        login = normalizarLogin(login).replace(/\s+/g, "");
+        /* CPF digitado não fica preenchido na tela em caso de erro */
+        estado.loginDigitado = pareceCpf(login) ? "" : login;
         if (!login || !senha) {
           setMsg("erro", "Informe o login e a senha entregues pelo escritório.");
           render(); return;
@@ -2093,7 +2211,13 @@
           setMsg("erro", "Login inválido. Confira o login entregue pelo escritório, sem espaços e sem acento.");
           render(); return;
         }
-        comBotao(botao, sb.auth.signInWithPassword({ email: emailDoLogin(login), password: senha }))
+        comBotao(botao, ehLoginDoAdministrador(login).then(function(doAdministrador){
+          /* CPF do administrador cai no e-mail dele no Supabase, com a
+             senha que ele definiu; os demais logins são os criados pelo
+             escritório para cada cliente */
+          var email = doAdministrador ? ADMIN_EMAIL : emailDoLogin(login);
+          return sb.auth.signInWithPassword({ email: email, password: senha });
+        }))
           .then(function(res){
             if (res.error) throw res.error;
             setMsg("ok", "Acesso confirmado. Bem-vindo à área do cliente.");
@@ -2169,6 +2293,37 @@
         switch (form.id) {
           case "form-login": entrar(d.login, d.senha, botao); return;
 
+          case "form-recuperacao": {
+            if (!estado.recuperacaoPronta) {
+              setMsg("erro", "O link de recuperação ainda não foi validado. Aguarde um instante e tente novamente.");
+              render(); return;
+            }
+            if (!d.nova_senha || d.nova_senha.length < 8) {
+              setMsg("erro", "A senha precisa ter pelo menos 8 caracteres."); render(); return;
+            }
+            if (d.nova_senha !== d.confirma_senha) {
+              setMsg("erro", "A confirmação não confere com a nova senha."); render(); return;
+            }
+            comBotao(botao, sb.auth.updateUser({ password: d.nova_senha }).then(function(res){
+              if (res.error) throw res.error;
+            })).then(function(){
+              /* senha definida: encerra a sessão do link e volta à tela
+                 de entrada, para entrar com login e a nova senha */
+              return sb.auth.signOut().catch(function(){});
+            }).then(function(){
+              estado.recuperacao = false;
+              estado.recuperacaoPronta = false;
+              estado.recuperacaoFalhou = false;
+              estado.usuario = null; estado.admin = false; estado.meuCliente = null;
+              estado.loginDigitado = "";
+              limparUrlDeAcesso();
+              mostrarAreaCliente();
+              setMsg("ok", "Senha definida com sucesso. Agora entre com o seu login e a nova senha.");
+              render();
+            }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            return;
+          }
+
           case "form-meus-dados": {
             var c = estado.meuCliente;
             var registro = limpar(d, ["telefone", "whatsapp", "telefone_contato",
@@ -2225,7 +2380,11 @@
               return;
             }
             var login = normalizarLogin(d.login);
-            if (!loginValido(login) || login === "leonardo") {
+            if (pareceCpf(login)) {
+              setMsg("erro", "O login do cliente nunca é o CPF dele. Defina um login próprio, por exemplo nome.sobrenome, e passe ao cliente junto com a senha temporária.");
+              render(); return;
+            }
+            if (!loginValido(login)) {
               setMsg("erro", "Defina um login válido para o cliente: letras, números, ponto, hífen ou sublinhado, sem espaços e sem acento.");
               render(); return;
             }
@@ -2326,7 +2485,17 @@
         var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
         if (!el) return;
         var acao = el.getAttribute("data-action");
-        if (acao === "sair") {
+        if (acao === "ir-login") {
+          estado.recuperacao = false;
+          estado.recuperacaoPronta = false;
+          estado.recuperacaoFalhou = false;
+          estado.usuario = null; estado.admin = false; estado.meuCliente = null;
+          setMsg("", "");
+          limparUrlDeAcesso();
+          mostrarAreaCliente();
+          if (sb) sb.auth.signOut().catch(function(){});
+          render();
+        } else if (acao === "sair") {
           sb.auth.signOut().then(function(){
             estado.usuario = null; estado.admin = false; estado.meuCliente = null;
             estado.editando = {}; estado.confirmarExclusao = "";
@@ -2399,14 +2568,107 @@
         }
       });
 
-      /* ---------- início ---------- */
-      render();
-      if (sb) {
-        sb.auth.getSession().then(function(res){
-          var sessao = res.data && res.data.session;
-          if (sessao && sessao.user) aoEntrar(sessao.user);
-        }).catch(function(){ /* mantém a tela de acesso */ });
+      /* ---------- retorno do link de recuperação ---------- */
+      /* o Supabase devolve a pessoa para o site com os dados de acesso na
+         URL: #access_token=...&refresh_token=...&type=recovery (ou
+         ?code=..., ou token_hash). Sem tratar isso, a pessoa caía na
+         área do cliente sem conseguir definir a senha. Aqui o retorno é
+         detectado, a sessão do link é aberta e o formulário de nova
+         senha aparece; ao salvar, volta para a tela de entrada. */
+      function parametrosDeAcesso(){
+        var params = {};
+        [window.location.search || "", window.location.hash || ""].forEach(function(parte){
+          parte.split(/[#?]/).forEach(function(trecho){
+            if (trecho.indexOf("=") === -1) return;
+            try {
+              new URLSearchParams(trecho).forEach(function(v, k){ params[k] = v; });
+            } catch (e) { /* trecho fora do formato, ignora */ }
+          });
+        });
+        return params;
       }
+      function ehRetornoDeRecuperacao(p){
+        if (p.type === "recovery" || p.type === "invite" || p.type === "signup") return true;
+        if (p.access_token && p.refresh_token) return true;
+        if (p.token_hash) return true;
+        if (p.code) return true;
+        if (p.error_code || p.error_description) return true;
+        return false;
+      }
+      function tratarRetornoDeRecuperacao(){
+        var p = parametrosDeAcesso();
+        if (!ehRetornoDeRecuperacao(p)) return false;
+        estado.recuperacao = true;
+        estado.recuperacaoPronta = false;
+        estado.recuperacaoFalhou = false;
+        estado.usuario = null; estado.admin = false;
+        setMsg("", "");
+        mostrarAreaCliente();
+        render();
+        if (!sb) {
+          estado.recuperacaoFalhou = true;
+          setMsg("erro", "O serviço de acesso não carregou nesta conexão. Atualize a página e clique novamente no link de recuperação.");
+          render();
+          return true;
+        }
+        var abertura;
+        if (p.error_code || p.error_description || p.error) {
+          abertura = Promise.reject(new Error(p.error_code || p.error || "access_denied"));
+        } else if (p.access_token && p.refresh_token) {
+          abertura = sb.auth.setSession({
+            access_token: p.access_token, refresh_token: p.refresh_token
+          });
+        } else if (p.token_hash) {
+          abertura = sb.auth.verifyOtp({
+            token_hash: p.token_hash, type: p.type || "recovery"
+          });
+        } else if (p.code) {
+          abertura = sb.auth.exchangeCodeForSession(p.code);
+        } else {
+          abertura = Promise.reject(new Error("auth session missing"));
+        }
+        Promise.resolve(abertura).then(function(res){
+          if (res && res.error) throw res.error;
+          var sessao = res && res.data && res.data.session;
+          if (!sessao) throw new Error("auth session missing");
+          estado.recuperacaoPronta = true;
+          limparUrlDeAcesso();
+          mostrarAreaCliente();
+          render();
+        }).catch(function(e){
+          estado.recuperacaoFalhou = true;
+          limparUrlDeAcesso();
+          mostrarAreaCliente();
+          setMsg("erro", traduzirErro(e));
+          render();
+        });
+        return true;
+      }
+
+      /* ---------- início ---------- */
+      var veioDoLink = tratarRetornoDeRecuperacao();
+      if (!veioDoLink) render();
+      if (sb) {
+        sb.auth.onAuthStateChange(function(evento){
+          if (evento === "PASSWORD_RECOVERY" && !estado.recuperacao) {
+            estado.recuperacao = true;
+            estado.recuperacaoPronta = true;
+            estado.recuperacaoFalhou = false;
+            mostrarAreaCliente();
+            render();
+          }
+        });
+        if (!veioDoLink) {
+          sb.auth.getSession().then(function(res){
+            var sessao = res.data && res.data.session;
+            if (sessao && sessao.user && !estado.recuperacao) aoEntrar(sessao.user);
+          }).catch(function(){ /* mantém a tela de acesso */ });
+        }
+      }
+      /* link clicado com a página já aberta também é tratado */
+      window.addEventListener("hashchange", function(){
+        if (!estado.recuperacao) tratarRetornoDeRecuperacao();
+      });
     })();
     </script>
   </body>
