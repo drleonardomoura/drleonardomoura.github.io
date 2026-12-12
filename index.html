@@ -444,6 +444,82 @@
         .cliente-card{padding:30px 22px 28px}
       }
 
+      /* ---------- área do cliente: acesso e painel ---------- */
+      .cliente-card.wide{max-width:1080px}
+      .cliente-field select, .cliente-field textarea{
+        width:100%; min-height:52px; padding:14px 16px;
+        background:rgba(0,0,0,.55); border:1px solid var(--line-soft); border-radius:12px;
+        color:var(--text); font:inherit; font-size:.98rem;
+      }
+      .cliente-field textarea{min-height:96px; resize:vertical; line-height:1.55}
+      .cliente-field input{color:var(--text)}
+      .cliente-field input:focus, .cliente-field select:focus, .cliente-field textarea:focus{
+        outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold);
+      }
+      .cliente-field select option{background:#100e0a; color:var(--text)}
+      .cliente-field .hint{display:block; margin-top:7px; font-size:.84rem; color:var(--muted-2); line-height:1.5}
+      .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+      .form-grid .full{grid-column:1 / -1}
+      @media (max-width:640px){ .form-grid{grid-template-columns:1fr} }
+      .btn{cursor:pointer; font-family:inherit}
+      .btn[disabled]{opacity:.55; cursor:wait}
+      .btn-block{width:100%}
+      .btn-small{min-height:44px; padding:10px 18px; font-size:.88rem}
+      .btn-danger{background:transparent; color:#e8a09a; border:1px solid rgba(232,160,154,.45)}
+      .btn-danger:hover{border-color:#e8a09a}
+      .login-actions{display:flex; flex-direction:column; gap:12px; margin-top:6px}
+      .login-or{display:flex; align-items:center; gap:14px; color:var(--muted-2); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; margin:22px 0 18px}
+      .login-or::before, .login-or::after{content:""; flex:1; height:1px; background:var(--line-soft)}
+      .code-input{letter-spacing:.45em; text-align:center; font-size:1.35rem !important; font-weight:700}
+      .form-msg{border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:0 0 18px; font-size:.94rem; line-height:1.6; color:var(--body); background:rgba(201,164,92,.06)}
+      .form-msg.erro{border-color:rgba(232,160,154,.55); color:#f0c4bf; background:rgba(160,60,50,.12)}
+      .form-msg.ok{border-color:rgba(120,200,150,.5); color:#cdeeda; background:rgba(40,120,70,.14)}
+      .panel-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:8px}
+      .panel-top .quem{color:var(--muted); font-size:.94rem}
+      .panel-top .quem b{color:var(--gold-2)}
+      .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 26px}
+      .tab-btn{
+        min-height:44px; padding:10px 16px; border-radius:999px; cursor:pointer;
+        background:transparent; color:var(--muted); border:1px solid var(--line-soft);
+        font:inherit; font-size:.9rem; font-weight:600;
+      }
+      .tab-btn:hover{border-color:var(--gold); color:var(--gold-2)}
+      .tab-btn[aria-selected="true"]{background:linear-gradient(180deg, var(--gold-2), var(--gold)); color:#171204; border-color:var(--gold-2)}
+      .panel-sec h3{font-size:1.6rem; margin:0 0 8px}
+      .panel-sec > p{color:var(--muted); margin:0 0 22px; font-size:.97rem; text-align:justify; hyphens:auto; -webkit-hyphens:auto}
+      .panel-sec h4{font-family:"Cormorant Garamond", Georgia, serif; font-size:1.3rem; font-weight:600; margin:30px 0 14px; color:var(--gold-2)}
+      .item-list{display:flex; flex-direction:column; gap:12px}
+      .item{
+        border:1px solid var(--line-soft); border-radius:14px; padding:18px 20px;
+        background:rgba(0,0,0,.4);
+      }
+      .item h5{margin:0 0 6px; font-size:1rem; font-weight:700; color:var(--text); line-height:1.4}
+      .item p{margin:0 0 6px; color:var(--body); font-size:.95rem; line-height:1.65; text-align:justify; hyphens:auto; -webkit-hyphens:auto}
+      .item .meta{color:var(--muted); font-size:.87rem; line-height:1.65}
+      .item .meta b{color:var(--gold-2); font-weight:600}
+      .item-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+      .badge-status{
+        display:inline-block; padding:3px 11px; border-radius:999px; font-size:.76rem; font-weight:700;
+        letter-spacing:.06em; text-transform:uppercase; vertical-align:middle; margin-left:8px;
+        border:1px solid var(--line); color:var(--gold-2); background:rgba(201,164,92,.08);
+      }
+      .badge-status.pendente{border-color:rgba(232,160,154,.5); color:#e8a09a; background:rgba(160,60,50,.1)}
+      .badge-status.ok{border-color:rgba(120,200,150,.5); color:#9fd8b4; background:rgba(40,120,70,.12)}
+      .empty{border:1px dashed var(--line-soft); border-radius:14px; padding:22px; color:var(--muted); font-size:.96rem; text-align:center}
+      .stats{display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:6px 0 8px}
+      .stat{border:1px solid var(--line-soft); border-radius:14px; padding:18px 14px; text-align:center; background:rgba(0,0,0,.4)}
+      .stat b{font-family:"Cormorant Garamond", Georgia, serif; font-size:1.9rem; font-weight:600; color:var(--gold-2); display:block; line-height:1.1}
+      .stat span{font-size:.8rem; color:var(--muted); letter-spacing:.04em}
+      @media (max-width:640px){ .stats{grid-template-columns:1fr 1fr} }
+      .msg-thread{display:flex; flex-direction:column; gap:10px; margin-bottom:20px}
+      .msg{max-width:86%; border-radius:14px; padding:13px 16px; font-size:.95rem; line-height:1.6}
+      .msg p{margin:0; text-align:justify; hyphens:auto; -webkit-hyphens:auto}
+      .msg .quando{display:block; margin-top:7px; font-size:.76rem; color:var(--muted-2)}
+      .msg.do-cliente{align-self:flex-end; background:rgba(201,164,92,.16); border:1px solid var(--line)}
+      .msg.do-escritorio{align-self:flex-start; background:rgba(255,255,255,.05); border:1px solid var(--line-soft)}
+      .search-row{margin-bottom:18px}
+      .locked-note{font-size:.86rem; color:var(--muted-2); margin:-6px 0 18px; line-height:1.6}
+
       /* ---------- footer ---------- */
       footer{
         margin-top:72px; border-top:1px solid var(--line-soft);
@@ -757,26 +833,24 @@
         <div class="wrap">
           <a class="back" href="#inicio"><span aria-hidden="true">←</span> Voltar à página inicial</a>
 
-          <div class="cliente-card">
+          <div class="cliente-card" id="cliente-card">
             <div class="rule"><span>Acesso restrito</span></div>
             <h2 tabindex="-1" id="cliente-title">Área do cliente</h2>
-            <p class="intro">Espaço reservado aos clientes do escritório para acompanhar, com login e senha próprios, as informações detalhadas do seu processo.</p>
+            <p class="intro" id="cliente-intro">Espaço reservado aos clientes do escritório para acompanhar as informações detalhadas do seu processo. O acesso é feito com o e-mail cadastrado pelo escritório: um código de 6 dígitos é enviado à caixa de entrada, sem necessidade de senha. Quem preferir pode definir uma senha após o primeiro acesso e entrar com ela.</p>
 
-            <div class="cliente-field">
-              <label for="cliente-login">Login</label>
-              <input id="cliente-login" type="text" placeholder="Seu login de acesso" autocomplete="off" disabled aria-describedby="cliente-aviso" />
-            </div>
-            <div class="cliente-field">
-              <label for="cliente-senha">Senha</label>
-              <input id="cliente-senha" type="password" placeholder="Sua senha" autocomplete="off" disabled aria-describedby="cliente-aviso" />
-            </div>
-
-            <div class="cliente-note">
-              <p id="cliente-aviso">O acesso é liberado pelo escritório, cliente a cliente. Se você já é cliente e ainda não recebeu seu login e senha, solicite a liberação pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>
-              <a class="btn btn-gold" href="https://wa.me/5521964508243?text=Ol%C3%A1%2C%20Dr.%20Leonardo.%20Sou%20cliente%20e%20gostaria%20de%20solicitar%20meu%20acesso%20%C3%A0%20%C3%A1rea%20do%20cliente%20para%20acompanhar%20meu%20processo." target="_blank" rel="noopener">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
-                Solicitar acesso pelo WhatsApp
-              </a>
+            <div id="cliente-root">
+              <form id="login-form" novalidate>
+                <div class="cliente-field">
+                  <label for="login-email">E-mail cadastrado</label>
+                  <input id="login-email" type="email" placeholder="seuemail@gmail.com" autocomplete="email" inputmode="email" />
+                </div>
+                <div class="login-actions">
+                  <button class="btn btn-gold btn-block" type="submit">Receber código por e-mail</button>
+                </div>
+              </form>
+              <div class="cliente-note">
+                <p>O acesso é liberado pelo escritório, cliente a cliente, com o e-mail informado no cadastro. Se você já é cliente e o acesso ainda não foi liberado, solicite a liberação pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -1185,6 +1259,1144 @@
 
       window.addEventListener("hashchange", route);
       route();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script>
+    /* ============ ÁREA DO CLIENTE — Supabase ============
+       Login único por e-mail: código de 6 dígitos (OTP) ou senha definida
+       após o primeiro acesso. Administrador: e-mail do escritório.
+       Cliente: somente os próprios dados, conforme as regras do banco. */
+    (function(){
+      "use strict";
+      var SUPABASE_URL = "https://civmfatiqodqwdpdhkdv.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_J3CAHnQzQlJz8QP81jOoXg_BB3thBcp";
+      var ADMIN_EMAIL = "drleonardomoura@gmail.com";
+      var WA_ESCRITORIO = "https://wa.me/5521964508243?text=" +
+        encodeURIComponent("Olá, Dr. Leonardo. Sou cliente e gostaria de solicitar a liberação do meu acesso à área do cliente para acompanhar meu processo.");
+
+      var root = document.getElementById("cliente-root");
+      var card = document.getElementById("cliente-card");
+      var intro = document.getElementById("cliente-intro");
+      if (!root) return;
+
+      var sb = null;
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+      }
+
+      var estado = {
+        usuario: null, admin: false, carregando: false,
+        etapaLogin: "email", emailLogin: "",
+        aba: "dados", abaAdmin: "clientes",
+        msg: null, editando: {}, confirmarExclusao: "",
+        buscaCliente: "", msgClienteId: "",
+        dados: { clientes: [], processos: [], andamentos: [], prazos: [],
+                 documentos: [], contratos: [], pagamentos: [], mensagens: [] },
+        meuCliente: null
+      };
+
+      /* ---------- utilidades ---------- */
+      function esc(v){
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function fmtData(d){
+        if (!d) return "—";
+        var p = String(d).slice(0, 10).split("-");
+        return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : esc(d);
+      }
+      function fmtDataHora(d){
+        if (!d) return "—";
+        var dt = new Date(d);
+        if (isNaN(dt)) return esc(d);
+        return dt.toLocaleDateString("pt-BR") + " às " +
+               dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      }
+      function fmtValor(v){
+        if (v == null || v === "") return "—";
+        return Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function parseValor(v){
+        v = String(v || "").trim();
+        if (!v) return null;
+        if (v.indexOf(",") > -1) v = v.replace(/\./g, "").replace(",", ".");
+        var n = parseFloat(v);
+        return isNaN(n) ? null : n;
+      }
+      function valorInput(v){
+        return v == null ? "" : Number(v).toFixed(2).replace(".", ",");
+      }
+      function digitos(v){ return String(v || "").replace(/\D/g, ""); }
+      function waCliente(numero, texto){
+        var d = digitos(numero);
+        if (d.length === 10 || d.length === 11) d = "55" + d;
+        return "https://wa.me/" + d + "?text=" + encodeURIComponent(texto || "");
+      }
+      function primeiroNome(nome){ return String(nome || "").trim().split(/\s+/)[0] || ""; }
+      function vazioOuNull(v){ v = String(v == null ? "" : v).trim(); return v === "" ? null : v; }
+
+      var TIPOS_ANDAMENTO = {
+        andamento: "Andamento", distribuicao: "Distribuição",
+        tutela_deferida: "Tutela deferida", resultado_favoravel: "Resultado favorável",
+        sentenca_favoravel: "Sentença favorável", acordao_favoravel: "Acórdão favorável",
+        stj_favoravel: "Decisão favorável no STJ", audiencia: "Audiência", outro: "Outro"
+      };
+      var TIPOS_RELEVANTES = ["distribuicao", "tutela_deferida", "resultado_favoravel",
+                              "sentenca_favoravel", "acordao_favoravel", "stj_favoravel"];
+
+      function traduzirErro(e){
+        var m = String((e && e.message) || e || "");
+        var baixo = m.toLowerCase();
+        if (baixo.indexOf("invalid login credentials") > -1)
+          return "E-mail ou senha incorretos. Se a senha ainda não foi definida, entre com o código enviado ao e-mail.";
+        if (baixo.indexOf("token") > -1 && (baixo.indexOf("expired") > -1 || baixo.indexOf("invalid") > -1))
+          return "Código inválido ou expirado. Solicite um novo código e tente novamente.";
+        if (baixo.indexOf("rate limit") > -1 || baixo.indexOf("too many") > -1)
+          return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
+        if (baixo.indexOf("password") > -1 && baixo.indexOf("least") > -1)
+          return "A senha precisa ter pelo menos 8 caracteres.";
+        if (baixo.indexOf("failed to fetch") > -1 || baixo.indexOf("network") > -1)
+          return "Sem conexão com o servidor de acesso. Verifique a internet e tente novamente.";
+        if (baixo.indexOf("email") > -1 && baixo.indexOf("invalid") > -1)
+          return "Informe um e-mail válido.";
+        return "Não foi possível concluir: " + m;
+      }
+
+      function setMsg(tipo, texto){ estado.msg = texto ? { tipo: tipo, texto: texto } : null; }
+      function msgHTML(){
+        if (!estado.msg) return "";
+        return '<p class="form-msg ' + esc(estado.msg.tipo) + '" role="status">' + esc(estado.msg.texto) + "</p>";
+      }
+
+      /* ---------- campos de formulário ---------- */
+      function campo(nome, rotulo, valor, opts){
+        opts = opts || {};
+        var tipo = opts.tipo || "text";
+        return '<div class="cliente-field' + (opts.full ? " full" : "") + '">' +
+          '<label for="f-' + nome + (opts.sufixoId || "") + '">' + esc(rotulo) + "</label>" +
+          '<input id="f-' + nome + (opts.sufixoId || "") + '" name="' + nome + '" type="' + tipo + '" value="' + esc(valor == null ? "" : valor) + '"' +
+            (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : "") +
+            (opts.autocomplete ? ' autocomplete="' + opts.autocomplete + '"' : "") +
+            (opts.inputmode ? ' inputmode="' + opts.inputmode + '"' : "") +
+            (opts.maxlength ? ' maxlength="' + opts.maxlength + '"' : "") +
+            (opts.required ? " required" : "") +
+            (opts.disabled ? " disabled" : "") + " />" +
+          (opts.hint ? '<span class="hint">' + esc(opts.hint) + "</span>" : "") +
+        "</div>";
+      }
+      function campoSelect(nome, rotulo, valor, opcoes, opts){
+        opts = opts || {};
+        var html = opcoes.map(function(o){
+          return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor == null ? "" : valor) ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+        }).join("");
+        return '<div class="cliente-field' + (opts.full ? " full" : "") + '">' +
+          '<label for="f-' + nome + '">' + esc(rotulo) + "</label>" +
+          '<select id="f-' + nome + '" name="' + nome + '"' + (opts.required ? " required" : "") + ">" + html + "</select>" +
+          (opts.hint ? '<span class="hint">' + esc(opts.hint) + "</span>" : "") +
+        "</div>";
+      }
+      function campoTexto(nome, rotulo, valor, opts){
+        opts = opts || {};
+        return '<div class="cliente-field full">' +
+          '<label for="f-' + nome + '">' + esc(rotulo) + "</label>" +
+          '<textarea id="f-' + nome + '" name="' + nome + '"' +
+            (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : "") + ">" +
+            esc(valor == null ? "" : valor) + "</textarea>" +
+          (opts.hint ? '<span class="hint">' + esc(opts.hint) + "</span>" : "") +
+        "</div>";
+      }
+      function botoesForm(editando, rotuloNovo){
+        return '<div class="login-actions">' +
+          '<button class="btn btn-gold btn-block" type="submit">' + (editando ? "Salvar alterações" : rotuloNovo) + "</button>" +
+          (editando ? '<button class="btn btn-ghost btn-block" type="button" data-action="cancelar-edicao">Cancelar edição</button>' : "") +
+        "</div>";
+      }
+      function acoesItem(entidade, id){
+        var chave = entidade + ":" + id;
+        if (estado.confirmarExclusao === chave) {
+          return '<div class="item-actions">' +
+            '<button class="btn btn-danger btn-small" type="button" data-action="excluir" data-entidade="' + entidade + '" data-id="' + id + '">Confirmar exclusão</button>' +
+            '<button class="btn btn-ghost btn-small" type="button" data-action="cancelar-exclusao">Manter</button></div>';
+        }
+        return '<div class="item-actions">' +
+          '<button class="btn btn-ghost btn-small" type="button" data-action="editar" data-entidade="' + entidade + '" data-id="' + id + '">Editar</button>' +
+          '<button class="btn btn-danger btn-small" type="button" data-action="pedir-exclusao" data-entidade="' + entidade + '" data-id="' + id + '">Excluir</button></div>';
+      }
+      function badge(texto, classe){
+        return '<span class="badge-status ' + (classe || "") + '">' + esc(texto) + "</span>";
+      }
+      function vazio(texto){ return '<div class="empty">' + esc(texto) + "</div>"; }
+
+      /* ---------- referências ---------- */
+      function clientePorId(id){
+        return estado.dados.clientes.filter(function(c){ return c.id === id; })[0] || null;
+      }
+      function processoPorId(id){
+        return estado.dados.processos.filter(function(p){ return p.id === id; })[0] || null;
+      }
+      function rotuloProcesso(p){
+        if (!p) return "Processo";
+        var base = p.numero || p.objeto || p.area || "Processo sem número";
+        var c = clientePorId(p.cliente_id);
+        return estado.admin && c ? base + " — " + c.nome : base;
+      }
+      function opcoesClientes(){
+        return estado.dados.clientes.map(function(c){ return [c.id, c.nome]; });
+      }
+      function opcoesProcessos(){
+        return estado.dados.processos.map(function(p){ return [p.id, rotuloProcesso(p)]; });
+      }
+      function registroEditando(entidade){
+        var id = estado.editando[entidade];
+        if (!id) return null;
+        return estado.dados[entidade].filter(function(r){ return r.id === id; })[0] || null;
+      }
+
+      /* ---------- tela de acesso ---------- */
+      function renderLogin(){
+        card.classList.remove("wide");
+        if (intro) intro.style.display = "";
+        var html = msgHTML();
+        if (!sb) {
+          html += '<p class="form-msg erro">O serviço de acesso não carregou nesta conexão. Atualize a página ou solicite atendimento pelo WhatsApp (21) 96450-8243.</p>';
+        }
+        if (estado.etapaLogin === "codigo") {
+          html +=
+          '<form id="form-codigo" novalidate>' +
+            '<p class="form-msg ok">Código enviado para <strong>' + esc(estado.emailLogin) + '</strong>. Verifique a caixa de entrada e também o spam ou lixo eletrônico.</p>' +
+            '<div class="cliente-field">' +
+              '<label for="login-codigo">Código de 6 dígitos</label>' +
+              '<input id="login-codigo" name="codigo" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />' +
+            "</div>" +
+            '<div class="login-actions">' +
+              '<button class="btn btn-gold btn-block" type="submit">Entrar</button>' +
+              '<button class="btn btn-ghost btn-block" type="button" data-action="reenviar-codigo">Reenviar código</button>' +
+              '<button class="btn btn-ghost btn-block" type="button" data-action="trocar-email">Usar outro e-mail</button>' +
+            "</div>" +
+          "</form>";
+        } else {
+          html +=
+          '<form id="form-login" novalidate>' +
+            campo("email", "E-mail cadastrado", estado.emailLogin,
+                  { tipo: "email", placeholder: "seuemail@gmail.com", autocomplete: "email", inputmode: "email", required: true }) +
+            '<div class="login-actions">' +
+              '<button class="btn btn-gold btn-block" type="submit">Receber código por e-mail</button>' +
+            "</div>" +
+            '<div class="login-or">ou, com senha definida</div>' +
+            campo("senha", "Senha", "",
+                  { tipo: "password", placeholder: "Sua senha", autocomplete: "current-password",
+                    hint: "A senha é definida pelo próprio cliente após o primeiro acesso pelo código." }) +
+            '<div class="login-actions">' +
+              '<button class="btn btn-ghost btn-block" type="button" data-action="entrar-senha">Entrar com senha</button>' +
+            "</div>" +
+          "</form>";
+        }
+        html +=
+          '<div class="cliente-note">' +
+            '<p>O acesso é liberado pelo escritório, cliente a cliente, com o e-mail informado no cadastro. ' +
+            'Se você já é cliente e o acesso ainda não foi liberado, solicite a liberação pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>' +
+            '<a class="btn btn-gold" href="' + WA_ESCRITORIO + '" target="_blank" rel="noopener">Solicitar acesso pelo WhatsApp</a>' +
+          "</div>";
+        root.innerHTML = html;
+        var foco = document.getElementById(estado.etapaLogin === "codigo" ? "login-codigo" : "f-email");
+        if (foco && window.location.hash === "#/area-do-cliente") foco.focus({ preventScroll: true });
+      }
+
+      function topoPainel(quemHTML){
+        return '<div class="panel-top"><span class="quem">' + quemHTML + "</span>" +
+          '<button class="btn btn-ghost btn-small" type="button" data-action="sair">Sair</button></div>';
+      }
+      function abasHTML(abas, atual, acao){
+        return '<div class="tabs" role="tablist">' + abas.map(function(a){
+          return '<button class="tab-btn" type="button" role="tab" aria-selected="' + (a[0] === atual) +
+                 '" data-action="' + acao + '" data-aba="' + a[0] + '">' + esc(a[1]) + "</button>";
+        }).join("") + "</div>";
+      }
+
+      /* ---------- página do cliente ---------- */
+      function renderCliente(){
+        card.classList.add("wide");
+        if (intro) intro.style.display = "none";
+        var c = estado.meuCliente;
+        var html = topoPainel(c
+          ? "Acesso de <b>" + esc(c.nome) + "</b> · " + esc(estado.usuario.email)
+          : "Acesso de <b>" + esc(estado.usuario.email) + "</b>");
+        html += msgHTML();
+        if (!c) {
+          html += '<div class="panel-sec"><h3>Acesso ainda não liberado</h3>' +
+            "<p>Este e-mail ainda não está vinculado a um cadastro de cliente do escritório. " +
+            "A liberação é feita cliente a cliente, com o e-mail informado no cadastro. " +
+            "Se o cadastro foi feito com outro e-mail, saia e entre com aquele endereço. " +
+            "Persistindo a dúvida, o atendimento é pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>" +
+            '<a class="btn btn-gold" href="' + WA_ESCRITORIO + '" target="_blank" rel="noopener">Solicitar liberação pelo WhatsApp</a></div>';
+          root.innerHTML = html;
+          return;
+        }
+        var abas = [["dados", "Meus dados"], ["processos", "Processos"],
+                    ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
+                    ["documentos", "Documentos"], ["honorarios", "Honorários"],
+                    ["mensagens", "Mensagens"], ["seguranca", "Senha"]];
+        html += abasHTML(abas, estado.aba, "aba-cliente");
+        html += '<div class="panel-sec">' + secaoCliente(estado.aba, c) + "</div>";
+        root.innerHTML = html;
+      }
+
+      function secaoCliente(aba, c){
+        var d = estado.dados;
+        if (aba === "dados") {
+          return "<h3>Meus dados</h3>" +
+            "<p>Nome, CPF/CNPJ, RG e data de nascimento são dados de identificação e só podem ser alterados pelo escritório. " +
+            "Telefone, WhatsApp, endereço e e-mail de acesso podem ser atualizados diretamente nesta página.</p>" +
+            '<form id="form-meus-dados" novalidate><div class="form-grid">' +
+              campo("nome", "Nome completo", c.nome, { disabled: true, full: true }) +
+              campo("cpf_cnpj", "CPF/CNPJ", c.cpf_cnpj, { disabled: true }) +
+              campo("rg", "RG", c.rg, { disabled: true }) +
+              campo("data_nascimento", "Data de nascimento", c.data_nascimento ? fmtData(c.data_nascimento) : "", { disabled: true }) +
+              campo("email", "E-mail de acesso (Gmail)", c.email || estado.usuario.email,
+                    { tipo: "email", autocomplete: "email", inputmode: "email",
+                      hint: "Ao trocar o e-mail, uma confirmação é enviada ao novo endereço e o código de acesso passa a ser enviado para ele." }) +
+              campo("telefone", "Telefone", c.telefone, { tipo: "tel", autocomplete: "tel", inputmode: "tel" }) +
+              campo("whatsapp", "WhatsApp", c.whatsapp, { tipo: "tel", inputmode: "tel" }) +
+              campo("telefone_contato", "Telefone de contato", c.telefone_contato, { tipo: "tel", inputmode: "tel" }) +
+              campo("endereco", "Endereço", c.endereco, { full: true, autocomplete: "street-address" }) +
+              campo("cidade", "Cidade", c.cidade, {}) +
+              campo("uf", "UF", c.uf, { maxlength: 2 }) +
+              campo("cep", "CEP", c.cep, { inputmode: "numeric", autocomplete: "postal-code" }) +
+            "</div>" + '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Salvar alterações</button></div>' + "</form>";
+        }
+        if (aba === "processos") {
+          if (!d.processos.length) return "<h3>Processos</h3>" + vazio("Nenhum processo cadastrado até o momento.");
+          return "<h3>Processos</h3><div class=\"item-list\">" + d.processos.map(function(p){
+            return '<div class="item"><h5>' + esc(p.numero || p.objeto || "Processo") +
+              (p.status ? badge(p.status) : "") + "</h5>" +
+              (p.objeto && p.numero ? "<p>" + esc(p.objeto) + "</p>" : "") +
+              '<p class="meta">' +
+                (p.area ? "<b>Área:</b> " + esc(p.area) + "<br />" : "") +
+                (p.partes ? "<b>Partes:</b> " + esc(p.partes) + "<br />" : "") +
+                (p.tribunal ? "<b>Tribunal:</b> " + esc(p.tribunal) + (p.vara ? " · " + esc(p.vara) : "") : "") +
+              "</p></div>";
+          }).join("") + "</div>";
+        }
+        if (aba === "andamentos") {
+          if (!d.andamentos.length) return "<h3>Andamentos</h3>" +
+            "<p>São exibidos os andamentos já examinados e aprovados pelo escritório.</p>" +
+            vazio("Nenhum andamento publicado até o momento.");
+          return "<h3>Andamentos</h3>" +
+            "<p>São exibidos os andamentos já examinados e aprovados pelo escritório.</p>" +
+            '<div class="item-list">' + d.andamentos.map(function(a){
+              var p = processoPorId(a.processo_id);
+              return '<div class="item"><h5>' + esc(a.titulo) + badge(TIPOS_ANDAMENTO[a.tipo] || a.tipo || "Andamento") + "</h5>" +
+                (a.descricao ? "<p>" + esc(a.descricao) + "</p>" : "") +
+                '<p class="meta"><b>Data:</b> ' + fmtData(a.data) +
+                (p ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(p)) : "") + "</p></div>";
+            }).join("") + "</div>";
+        }
+        if (aba === "prazos") {
+          if (!d.prazos.length) return "<h3>Prazos e audiências</h3>" + vazio("Nenhum prazo ou audiência registrado até o momento.");
+          return "<h3>Prazos e audiências</h3><div class=\"item-list\">" + d.prazos.map(function(pz){
+            var p = processoPorId(pz.processo_id);
+            return '<div class="item"><h5>' + esc(pz.descricao) +
+              badge(pz.tipo === "audiencia" ? "Audiência" : "Prazo", pz.tipo === "audiencia" ? "ok" : "") + "</h5>" +
+              '<p class="meta"><b>Data e hora:</b> ' + fmtDataHora(pz.data_hora) +
+              (pz.local ? "<br /><b>Local:</b> " + esc(pz.local) : "") +
+              (p ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(p)) : "") + "</p></div>";
+          }).join("") + "</div>";
+        }
+        if (aba === "documentos") {
+          if (!d.documentos.length) return "<h3>Documentos</h3>" + vazio("Nenhum documento registrado até o momento.");
+          return "<h3>Documentos</h3>" +
+            "<p>Controle dos documentos solicitados e recebidos pelo escritório.</p>" +
+            '<div class="item-list">' + d.documentos.map(function(doc){
+              var p = doc.processo_id ? processoPorId(doc.processo_id) : null;
+              var recebido = doc.status === "recebido" || doc.status === "analisado";
+              return '<div class="item"><h5>' + esc(doc.nome) +
+                badge(doc.status || "pendente", recebido ? "ok" : "pendente") + "</h5>" +
+                (p ? '<p class="meta"><b>Processo:</b> ' + esc(rotuloProcesso(p)) + "</p>" : "") + "</div>";
+            }).join("") + "</div>";
+        }
+        if (aba === "honorarios") {
+          if (!d.contratos.length) return "<h3>Honorários</h3>" + vazio("Nenhum contrato registrado até o momento.");
+          return "<h3>Honorários</h3><div class=\"item-list\">" + d.contratos.map(function(ct){
+            var pags = d.pagamentos.filter(function(pg){ return pg.contrato_id === ct.id; });
+            var pago = pags.reduce(function(s, pg){ return s + (pg.pago_em ? Number(pg.valor || 0) : 0); }, 0);
+            var aberto = pags.reduce(function(s, pg){ return s + (!pg.pago_em ? Number(pg.valor || 0) : 0); }, 0);
+            return '<div class="item"><h5>' + esc(ct.descricao || "Contrato de honorários") + "</h5>" +
+              '<p class="meta">' +
+                (ct.valor != null ? "<b>Valor do contrato:</b> " + fmtValor(ct.valor) + "<br />" : "") +
+                "<b>Pago:</b> " + fmtValor(pago) + " · <b>Em aberto:</b> " + fmtValor(aberto) + "</p>" +
+              (pags.length ? '<p class="meta" style="margin-top:10px">' + pags.map(function(pg){
+                  return (pg.descricao ? esc(pg.descricao) + " — " : "") + fmtValor(pg.valor) +
+                    (pg.pago_em ? " · pago em " + fmtData(pg.pago_em)
+                                : " · vencimento " + fmtData(pg.vencimento));
+                }).join("<br />") + "</p>" : "") +
+            "</div>";
+          }).join("") + "</div>";
+        }
+        if (aba === "mensagens") {
+          var thread = d.mensagens.length
+            ? '<div class="msg-thread">' + d.mensagens.map(function(m){
+                return '<div class="msg ' + (m.autor === "escritorio" ? "do-escritorio" : "do-cliente") + '">' +
+                  "<p>" + esc(m.texto) + "</p>" +
+                  '<span class="quando">' + (m.autor === "escritorio" ? "Escritório" : "Você") +
+                  " · " + fmtDataHora(m.criado_em) + "</span></div>";
+              }).join("") + "</div>"
+            : vazio("Nenhuma mensagem até o momento.");
+          return "<h3>Mensagens</h3>" +
+            "<p>Canal direto com o escritório para dúvidas sobre o andamento do caso. " +
+            "Para urgências, o atendimento é pelo WhatsApp (21) 96450-8243.</p>" + thread +
+            '<form id="form-mensagem" novalidate>' +
+              campoTexto("texto", "Nova mensagem", "", { placeholder: "Escreva a mensagem ao escritório" }) +
+              '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Enviar mensagem</button></div>' +
+            "</form>";
+        }
+        if (aba === "seguranca") {
+          return "<h3>Senha de acesso</h3>" +
+            "<p>Quem preferir pode definir uma senha e entrar com ela, sem aguardar o código por e-mail. " +
+            "O código continua disponível a qualquer tempo, inclusive para recuperar o acesso em caso de esquecimento da senha.</p>" +
+            '<form id="form-senha" novalidate><div class="form-grid">' +
+              campo("nova_senha", "Nova senha", "", { tipo: "password", autocomplete: "new-password", hint: "Pelo menos 8 caracteres." }) +
+              campo("confirma_senha", "Confirmar a senha", "", { tipo: "password", autocomplete: "new-password" }) +
+            "</div>" +
+            '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Definir senha</button></div></form>';
+        }
+        return "";
+      }
+
+      /* ---------- painel do administrador ---------- */
+      function renderAdmin(){
+        card.classList.add("wide");
+        if (intro) intro.style.display = "none";
+        var d = estado.dados;
+        var pendentes = d.andamentos.filter(function(a){ return !a.aprovado; }).length;
+        var sugestoes = d.andamentos.filter(function(a){
+          return a.mensagem_sugerida && !a.mensagem_enviada_em;
+        }).length;
+        var html = topoPainel("Administrador · <b>" + esc(estado.usuario.email) + "</b>");
+        html += msgHTML();
+        html += '<div class="stats">' +
+          '<div class="stat"><b>' + d.clientes.length + "</b><span>Clientes</span></div>" +
+          '<div class="stat"><b>' + d.processos.length + "</b><span>Processos</span></div>" +
+          '<div class="stat"><b>' + pendentes + "</b><span>Andamentos pendentes</span></div>" +
+          '<div class="stat"><b>' + sugestoes + "</b><span>Sugestões de WhatsApp</span></div>" +
+        "</div>";
+        var abas = [["clientes", "Clientes"], ["processos", "Processos"],
+                    ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
+                    ["documentos", "Documentos"], ["contratos", "Contrato e pagamentos"],
+                    ["mensagens", "Mensagens"]];
+        html += abasHTML(abas, estado.abaAdmin, "aba-admin");
+        html += '<div class="panel-sec">' + secaoAdmin(estado.abaAdmin) + "</div>";
+        root.innerHTML = html;
+      }
+
+      function listaClientesHTML(){
+        var busca = estado.buscaCliente.toLowerCase();
+        var lista = estado.dados.clientes.filter(function(c){
+          return !busca || (c.nome + " " + (c.email || "") + " " + (c.cpf_cnpj || "")).toLowerCase().indexOf(busca) > -1;
+        });
+        if (!lista.length) return vazio("Nenhum cliente encontrado.");
+        return '<div class="item-list">' + lista.map(function(c){
+          return '<div class="item"><h5>' + esc(c.nome) +
+            badge(c.auth_user_id ? "acesso vinculado" : "aguardando 1º acesso", c.auth_user_id ? "ok" : "pendente") + "</h5>" +
+            '<p class="meta">' +
+              (c.cpf_cnpj ? "<b>CPF/CNPJ:</b> " + esc(c.cpf_cnpj) + "<br />" : "") +
+              (c.email ? "<b>E-mail de acesso:</b> " + esc(c.email) + "<br />" : "") +
+              (c.whatsapp || c.telefone ? "<b>WhatsApp/telefone:</b> " + esc(c.whatsapp || c.telefone) + "<br />" : "") +
+              (c.cidade ? "<b>Cidade:</b> " + esc(c.cidade) + (c.uf ? "/" + esc(c.uf) : "") : "") +
+            "</p>" + acoesItem("clientes", c.id) + "</div>";
+        }).join("") + "</div>";
+      }
+
+      function secaoAdmin(aba){
+        var d = estado.dados;
+        var r, ed;
+        if (aba === "clientes") {
+          r = registroEditando("clientes") || {};
+          ed = !!estado.editando.clientes;
+          return "<h3>" + (ed ? "Editar cliente" : "Cadastrar cliente") + "</h3>" +
+            "<p>O e-mail informado na ficha é o endereço de acesso do cliente: é para ele que o código de 6 dígitos é enviado no primeiro acesso, quando o vínculo com o cadastro é feito automaticamente.</p>" +
+            '<form id="form-clientes" novalidate><div class="form-grid">' +
+              campo("nome", "Nome completo", r.nome, { required: true, full: true }) +
+              campo("cpf_cnpj", "CPF/CNPJ", r.cpf_cnpj, {}) +
+              campo("rg", "RG", r.rg, {}) +
+              campo("data_nascimento", "Data de nascimento", r.data_nascimento || "", { tipo: "date" }) +
+              campo("estado_civil", "Estado civil", r.estado_civil, {}) +
+              campo("profissao", "Profissão", r.profissao, {}) +
+              campo("email", "E-mail de acesso (Gmail)", r.email, { tipo: "email", inputmode: "email" }) +
+              campo("telefone", "Telefone", r.telefone, { tipo: "tel", inputmode: "tel" }) +
+              campo("whatsapp", "WhatsApp", r.whatsapp, { tipo: "tel", inputmode: "tel" }) +
+              campo("telefone_contato", "Telefone de contato", r.telefone_contato, { tipo: "tel", inputmode: "tel" }) +
+              campo("endereco", "Endereço", r.endereco, { full: true }) +
+              campo("cidade", "Cidade", r.cidade, {}) +
+              campo("uf", "UF", r.uf, { maxlength: 2 }) +
+              campo("cep", "CEP", r.cep, { inputmode: "numeric" }) +
+              campo("representante_legal", "Representante legal", r.representante_legal, {}) +
+              campo("contato_emergencia", "Contato de emergência", r.contato_emergencia, {}) +
+              campo("dados_bancarios", "Dados bancários", r.dados_bancarios, {}) +
+              campo("pix", "Chave Pix", r.pix, {}) +
+              campoTexto("observacoes", "Observações internas", r.observacoes, {}) +
+            "</div>" + botoesForm(ed, "Cadastrar cliente") + "</form>" +
+            "<h4>Clientes cadastrados</h4>" +
+            '<div class="cliente-field search-row"><label for="busca-cliente">Buscar cliente</label>' +
+            '<input id="busca-cliente" type="search" value="' + esc(estado.buscaCliente) + '" placeholder="Nome, e-mail ou CPF/CNPJ" /></div>' +
+            '<div id="lista-clientes">' + listaClientesHTML() + "</div>";
+        }
+        if (aba === "processos") {
+          r = registroEditando("processos") || {};
+          ed = !!estado.editando.processos;
+          return "<h3>" + (ed ? "Editar processo" : "Cadastrar processo") + "</h3>" +
+            (d.clientes.length ? "" : "<p>Cadastre um cliente antes de cadastrar processos.</p>") +
+            '<form id="form-processos" novalidate><div class="form-grid">' +
+              campoSelect("cliente_id", "Cliente", r.cliente_id, opcoesClientes(), { required: true, full: true }) +
+              campo("numero", "Número do processo", r.numero, {}) +
+              campo("area", "Área", r.area, { placeholder: "Ex.: Direito da Saúde" }) +
+              campo("tribunal", "Tribunal", r.tribunal, {}) +
+              campo("vara", "Vara / juízo", r.vara, {}) +
+              campo("partes", "Partes", r.partes, { full: true }) +
+              campo("objeto", "Objeto", r.objeto, { full: true }) +
+              campoSelect("status", "Situação", r.status || "em andamento",
+                [["em andamento", "Em andamento"], ["aguardando decisão", "Aguardando decisão"],
+                 ["em execução", "Em execução"], ["suspenso", "Suspenso"], ["encerrado", "Encerrado"]], {}) +
+            "</div>" + botoesForm(ed, "Cadastrar processo") + "</form>" +
+            "<h4>Processos cadastrados</h4>" +
+            (d.processos.length ? '<div class="item-list">' + d.processos.map(function(p){
+              var c = clientePorId(p.cliente_id);
+              return '<div class="item"><h5>' + esc(p.numero || p.objeto || "Processo") +
+                (p.status ? badge(p.status) : "") + "</h5>" +
+                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) + "<br />" : "") +
+                (p.objeto && p.numero ? "<b>Objeto:</b> " + esc(p.objeto) + "<br />" : "") +
+                (p.area ? "<b>Área:</b> " + esc(p.area) + "<br />" : "") +
+                (p.tribunal ? "<b>Tribunal:</b> " + esc(p.tribunal) + (p.vara ? " · " + esc(p.vara) : "") : "") +
+                "</p>" + acoesItem("processos", p.id) + "</div>";
+            }).join("") + "</div>" : vazio("Nenhum processo cadastrado."));
+        }
+        if (aba === "andamentos") {
+          r = registroEditando("andamentos") || {};
+          ed = !!estado.editando.andamentos;
+          var hoje = new Date().toISOString().slice(0, 10);
+          var pendentes = d.andamentos.filter(function(a){ return !a.aprovado; });
+          var sugestoes = d.andamentos.filter(function(a){
+            return a.mensagem_sugerida && !a.mensagem_enviada_em;
+          });
+          var html = "<h3>" + (ed ? "Editar andamento" : "Registrar andamento") + "</h3>" +
+            "<p>O andamento só aparece na página do cliente depois de aprovado. " +
+            "Distribuição, tutela deferida e resultado favorável geram sugestão de mensagem de WhatsApp, sem o teor da decisão, " +
+            "com transparência e convite a reunião on-line — o envio depende sempre de aprovação expressa.</p>" +
+            '<form id="form-andamentos" novalidate><div class="form-grid">' +
+              campoSelect("processo_id", "Processo", r.processo_id, opcoesProcessos(), { required: true, full: true }) +
+              campo("data", "Data", r.data || hoje, { tipo: "date", required: true }) +
+              campoSelect("tipo", "Tipo", r.tipo || "andamento",
+                Object.keys(TIPOS_ANDAMENTO).map(function(k){ return [k, TIPOS_ANDAMENTO[k]]; }), {}) +
+              campo("titulo", "Título", r.titulo, { required: true, full: true }) +
+              campoTexto("descricao", "Descrição exibida ao cliente", r.descricao, {}) +
+              campoSelect("aprovado", "Visível ao cliente", r.aprovado ? "sim" : "nao",
+                [["nao", "Não — pendente de aprovação"], ["sim", "Sim — aprovado"]], {}) +
+              campoTexto("mensagem_sugerida", "Sugestão de WhatsApp (sem o teor)",
+                r.mensagem_sugerida,
+                { hint: "Em branco, nos tipos relevantes, a sugestão é gerada ao salvar e aguarda aprovação antes de qualquer envio." }) +
+            "</div>" + botoesForm(ed, "Registrar andamento") + "</form>";
+
+          html += "<h4>Pendentes de aprovação (" + pendentes.length + ")</h4>" +
+            (pendentes.length ? '<div class="item-list">' + pendentes.map(function(a){
+              return itemAndamentoAdmin(a, true);
+            }).join("") + "</div>" : vazio("Nenhum andamento pendente."));
+
+          html += "<h4>Sugestões de WhatsApp (" + sugestoes.length + ")</h4>" +
+            (sugestoes.length ? '<div class="item-list">' + sugestoes.map(function(a){
+              var p = processoPorId(a.processo_id);
+              var c = p ? clientePorId(p.cliente_id) : null;
+              var numero = c ? (c.whatsapp || c.telefone || c.telefone_contato) : "";
+              return '<div class="item"><h5>' + esc(a.titulo) +
+                badge(a.mensagem_aprovada ? "mensagem aprovada" : "aguardando aprovação",
+                      a.mensagem_aprovada ? "ok" : "pendente") + "</h5>" +
+                "<p>" + esc(a.mensagem_sugerida) + "</p>" +
+                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) : "") +
+                (numero ? " · <b>WhatsApp:</b> " + esc(numero) : " · sem WhatsApp cadastrado") + "</p>" +
+                '<div class="item-actions">' +
+                  (!a.mensagem_aprovada
+                    ? '<button class="btn btn-gold btn-small" type="button" data-action="aprovar-mensagem" data-id="' + a.id + '">Aprovar mensagem</button>' : "") +
+                  (a.mensagem_aprovada && numero
+                    ? '<a class="btn btn-gold btn-small" href="' + waCliente(numero, a.mensagem_sugerida) + '" target="_blank" rel="noopener">Abrir WhatsApp para enviar</a>' : "") +
+                  (a.mensagem_aprovada
+                    ? '<button class="btn btn-ghost btn-small" type="button" data-action="marcar-enviada" data-id="' + a.id + '">Marcar como enviada</button>' : "") +
+                "</div></div>";
+            }).join("") + "</div>" : vazio("Nenhuma sugestão de mensagem pendente."));
+
+          html += "<h4>Todos os andamentos</h4>" +
+            (d.andamentos.length ? '<div class="item-list">' + d.andamentos.map(function(a){
+              return itemAndamentoAdmin(a, false);
+            }).join("") + "</div>" : vazio("Nenhum andamento registrado."));
+          return html;
+        }
+        if (aba === "prazos") {
+          r = registroEditando("prazos") || {};
+          ed = !!estado.editando.prazos;
+          return "<h3>" + (ed ? "Editar prazo / audiência" : "Registrar prazo / audiência") + "</h3>" +
+            '<form id="form-prazos" novalidate><div class="form-grid">' +
+              campoSelect("processo_id", "Processo", r.processo_id, opcoesProcessos(), { required: true, full: true }) +
+              campoSelect("tipo", "Tipo", r.tipo || "prazo",
+                [["prazo", "Prazo"], ["audiencia", "Audiência"]], {}) +
+              campo("data_hora", "Data e hora", paraInputLocal(r.data_hora), { tipo: "datetime-local", required: true }) +
+              campo("descricao", "Descrição", r.descricao, { required: true, full: true }) +
+              campo("local", "Local", r.local, { full: true }) +
+            "</div>" + botoesForm(ed, "Registrar") + "</form>" +
+            "<h4>Prazos e audiências</h4>" +
+            (d.prazos.length ? '<div class="item-list">' + d.prazos.map(function(pz){
+              var p = processoPorId(pz.processo_id);
+              return '<div class="item"><h5>' + esc(pz.descricao) +
+                badge(pz.tipo === "audiencia" ? "Audiência" : "Prazo") + "</h5>" +
+                '<p class="meta"><b>Data e hora:</b> ' + fmtDataHora(pz.data_hora) +
+                (pz.local ? "<br /><b>Local:</b> " + esc(pz.local) : "") +
+                (p ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(p)) : "") + "</p>" +
+                acoesItem("prazos", pz.id) + "</div>";
+            }).join("") + "</div>" : vazio("Nenhum prazo ou audiência registrado."));
+        }
+        if (aba === "documentos") {
+          r = registroEditando("documentos") || {};
+          ed = !!estado.editando.documentos;
+          var opcoesProc = [["", "Sem processo vinculado"]].concat(opcoesProcessos());
+          return "<h3>" + (ed ? "Editar documento" : "Registrar documento") + "</h3>" +
+            "<p>Controle de documentos solicitados e recebidos, sem arquivo sigiloso na página.</p>" +
+            '<form id="form-documentos" novalidate><div class="form-grid">' +
+              campoSelect("cliente_id", "Cliente", r.cliente_id, opcoesClientes(), { required: true }) +
+              campoSelect("processo_id", "Processo (opcional)", r.processo_id || "", opcoesProc, {}) +
+              campo("nome", "Documento", r.nome, { required: true, full: true }) +
+              campoSelect("status", "Situação", r.status || "pendente",
+                [["pendente", "Pendente"], ["recebido", "Recebido"], ["analisado", "Analisado"]], {}) +
+            "</div>" + botoesForm(ed, "Registrar documento") + "</form>" +
+            "<h4>Documentos</h4>" +
+            (d.documentos.length ? '<div class="item-list">' + d.documentos.map(function(doc){
+              var c = clientePorId(doc.cliente_id);
+              var recebido = doc.status === "recebido" || doc.status === "analisado";
+              return '<div class="item"><h5>' + esc(doc.nome) +
+                badge(doc.status || "pendente", recebido ? "ok" : "pendente") + "</h5>" +
+                (c ? '<p class="meta"><b>Cliente:</b> ' + esc(c.nome) + "</p>" : "") +
+                acoesItem("documentos", doc.id) + "</div>";
+            }).join("") + "</div>" : vazio("Nenhum documento registrado."));
+        }
+        if (aba === "contratos") {
+          r = registroEditando("contratos") || {};
+          ed = !!estado.editando.contratos;
+          var rp = registroEditando("pagamentos") || {};
+          var edp = !!estado.editando.pagamentos;
+          var opcoesContratos = d.contratos.map(function(ct){
+            var c = clientePorId(ct.cliente_id);
+            return [ct.id, (c ? c.nome + " — " : "") + (ct.descricao || "Contrato")];
+          });
+          return "<h3>" + (ed ? "Editar contrato" : "Registrar contrato") + "</h3>" +
+            '<form id="form-contratos" novalidate><div class="form-grid">' +
+              campoSelect("cliente_id", "Cliente", r.cliente_id, opcoesClientes(), { required: true }) +
+              campo("valor", "Valor do contrato (R$)", valorInput(r.valor), { inputmode: "decimal", placeholder: "0,00" }) +
+              campo("descricao", "Descrição", r.descricao, { full: true, placeholder: "Ex.: Honorários — ação contra plano de saúde" }) +
+            "</div>" + botoesForm(ed, "Registrar contrato") + "</form>" +
+            "<h4>Contratos</h4>" +
+            (d.contratos.length ? '<div class="item-list">' + d.contratos.map(function(ct){
+              var c = clientePorId(ct.cliente_id);
+              return '<div class="item"><h5>' + esc(ct.descricao || "Contrato de honorários") + "</h5>" +
+                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) + "<br />" : "") +
+                "<b>Valor:</b> " + fmtValor(ct.valor) + "</p>" + acoesItem("contratos", ct.id) + "</div>";
+            }).join("") + "</div>" : vazio("Nenhum contrato registrado.")) +
+            "<h4>" + (edp ? "Editar pagamento" : "Registrar pagamento / parcela") + "</h4>" +
+            '<form id="form-pagamentos" novalidate><div class="form-grid">' +
+              campoSelect("contrato_id", "Contrato", rp.contrato_id, opcoesContratos, { required: true, full: true }) +
+              campo("descricao", "Descrição", rp.descricao, { placeholder: "Ex.: Parcela 1 de 3", sufixoId: "-pag" }) +
+              campo("valor", "Valor (R$)", valorInput(rp.valor), { inputmode: "decimal", placeholder: "0,00", sufixoId: "-pag" }) +
+              campo("vencimento", "Vencimento", rp.vencimento || "", { tipo: "date" }) +
+              campo("pago_em", "Pago em", rp.pago_em || "", { tipo: "date", hint: "Em branco enquanto não pago." }) +
+            "</div>" + botoesForm(edp, "Registrar pagamento") + "</form>" +
+            "<h4>Pagamentos</h4>" +
+            (d.pagamentos.length ? '<div class="item-list">' + d.pagamentos.map(function(pg){
+              var ct = d.contratos.filter(function(x){ return x.id === pg.contrato_id; })[0];
+              var c = ct ? clientePorId(ct.cliente_id) : null;
+              return '<div class="item"><h5>' + esc(pg.descricao || "Pagamento") + " — " + fmtValor(pg.valor) +
+                badge(pg.pago_em ? "pago" : "em aberto", pg.pago_em ? "ok" : "pendente") + "</h5>" +
+                '<p class="meta">' + (c ? "<b>Cliente:</b> " + esc(c.nome) + "<br />" : "") +
+                (pg.pago_em ? "<b>Pago em:</b> " + fmtData(pg.pago_em)
+                            : "<b>Vencimento:</b> " + fmtData(pg.vencimento)) + "</p>" +
+                acoesItem("pagamentos", pg.id) + "</div>";
+            }).join("") + "</div>" : vazio("Nenhum pagamento registrado."));
+        }
+        if (aba === "mensagens") {
+          if (!d.clientes.length) return "<h3>Mensagens</h3>" + vazio("Cadastre um cliente para trocar mensagens.");
+          if (!estado.msgClienteId || !clientePorId(estado.msgClienteId))
+            estado.msgClienteId = d.clientes[0].id;
+          var opcoes = d.clientes.map(function(c){
+            var n = d.mensagens.filter(function(m){ return m.cliente_id === c.id; }).length;
+            return [c.id, c.nome + (n ? " (" + n + ")" : "")];
+          });
+          var thread = d.mensagens.filter(function(m){ return m.cliente_id === estado.msgClienteId; });
+          return "<h3>Mensagens</h3>" +
+            '<div class="cliente-field"><label for="msg-cliente">Cliente</label>' +
+            '<select id="msg-cliente">' + opcoes.map(function(o){
+              return '<option value="' + o[0] + '"' + (o[0] === estado.msgClienteId ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+            }).join("") + "</select></div>" +
+            (thread.length
+              ? '<div class="msg-thread">' + thread.map(function(m){
+                  return '<div class="msg ' + (m.autor === "escritorio" ? "do-escritorio" : "do-cliente") + '">' +
+                    "<p>" + esc(m.texto) + "</p>" +
+                    '<span class="quando">' + (m.autor === "escritorio" ? "Escritório" : "Cliente") +
+                    " · " + fmtDataHora(m.criado_em) + "</span></div>";
+                }).join("") + "</div>"
+              : vazio("Nenhuma mensagem deste cliente até o momento.")) +
+            '<form id="form-resposta" novalidate>' +
+              campoTexto("texto", "Responder ao cliente", "", { placeholder: "Escreva a resposta do escritório" }) +
+              '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Enviar resposta</button></div>' +
+            "</form>";
+        }
+        return "";
+      }
+
+      function itemAndamentoAdmin(a, comAprovar){
+        var p = processoPorId(a.processo_id);
+        return '<div class="item"><h5>' + esc(a.titulo) +
+          badge(TIPOS_ANDAMENTO[a.tipo] || a.tipo || "Andamento") +
+          badge(a.aprovado ? "aprovado" : "pendente", a.aprovado ? "ok" : "pendente") + "</h5>" +
+          (a.descricao ? "<p>" + esc(a.descricao) + "</p>" : "") +
+          '<p class="meta"><b>Data:</b> ' + fmtData(a.data) +
+          (p ? "<br /><b>Processo:</b> " + esc(rotuloProcesso(p)) : "") +
+          (a.mensagem_enviada_em ? "<br /><b>WhatsApp enviado em:</b> " + fmtDataHora(a.mensagem_enviada_em) : "") +
+          "</p>" +
+          (comAprovar && !a.aprovado
+            ? '<div class="item-actions"><button class="btn btn-gold btn-small" type="button" data-action="aprovar-andamento" data-id="' + a.id + '">Aprovar e publicar ao cliente</button></div>'
+            : acoesItem("andamentos", a.id)) +
+        "</div>";
+      }
+
+      function paraInputLocal(iso){
+        if (!iso) return "";
+        var dt = new Date(iso);
+        if (isNaN(dt)) return "";
+        function pad(n){ return (n < 10 ? "0" : "") + n; }
+        return dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate()) +
+               "T" + pad(dt.getHours()) + ":" + pad(dt.getMinutes());
+      }
+
+      function render(){
+        if (!estado.usuario) renderLogin();
+        else if (estado.admin) renderAdmin();
+        else renderCliente();
+      }
+
+      /* ---------- carga de dados ---------- */
+      function buscar(tabela, ordem, asc){
+        var q = sb.from(tabela).select("*");
+        if (ordem) q = q.order(ordem, { ascending: !!asc });
+        return q.then(function(res){
+          if (res.error) throw res.error;
+          return res.data || [];
+        });
+      }
+
+      function carregar(){
+        if (estado.admin) {
+          return Promise.all([
+            buscar("clientes", "nome", true), buscar("processos", "criado_em", false),
+            buscar("andamentos", "data", false), buscar("prazos", "data_hora", true),
+            buscar("documentos", "criado_em", false), buscar("contratos", "criado_em", false),
+            buscar("pagamentos", "vencimento", true), buscar("mensagens", "criado_em", true)
+          ]).then(function(r){
+            estado.dados = { clientes: r[0], processos: r[1], andamentos: r[2], prazos: r[3],
+                             documentos: r[4], contratos: r[5], pagamentos: r[6], mensagens: r[7] };
+            estado.meuCliente = null;
+          });
+        }
+        /* vínculo do primeiro acesso: casa o e-mail autenticado com a ficha
+           cadastrada pelo escritório (função no banco; se ainda não existir,
+           a página segue e mostra o aviso de acesso não liberado) */
+        return sb.rpc("vincular_cliente").then(function(){}, function(){})
+          .then(function(){ return buscar("clientes"); })
+          .then(function(clientes){
+            estado.meuCliente = clientes[0] || null;
+            estado.dados.clientes = clientes;
+            if (!estado.meuCliente) {
+              estado.dados.processos = []; estado.dados.andamentos = [];
+              estado.dados.prazos = []; estado.dados.documentos = [];
+              estado.dados.contratos = []; estado.dados.pagamentos = [];
+              estado.dados.mensagens = [];
+              return null;
+            }
+            return Promise.all([
+              buscar("processos", "criado_em", false), buscar("andamentos", "data", false),
+              buscar("prazos", "data_hora", true), buscar("documentos", "criado_em", false),
+              buscar("contratos", "criado_em", false), buscar("pagamentos", "vencimento", true),
+              buscar("mensagens", "criado_em", true)
+            ]).then(function(r){
+              estado.dados.processos = r[0]; estado.dados.andamentos = r[1];
+              estado.dados.prazos = r[2]; estado.dados.documentos = r[3];
+              estado.dados.contratos = r[4]; estado.dados.pagamentos = r[5];
+              estado.dados.mensagens = r[6];
+            });
+          });
+      }
+
+      function aoEntrar(usuario){
+        estado.usuario = usuario;
+        estado.admin = String(usuario.email || "").toLowerCase() === ADMIN_EMAIL;
+        estado.etapaLogin = "email";
+        return carregar().then(function(){
+          if (!estado.msg) setMsg("", "");
+          render();
+        }).catch(function(e){
+          setMsg("erro", traduzirErro(e));
+          render();
+        });
+      }
+
+      function recarregar(textoOk){
+        return carregar().then(function(){
+          if (textoOk) setMsg("ok", textoOk);
+          render();
+        }).catch(function(e){
+          setMsg("erro", traduzirErro(e));
+          render();
+        });
+      }
+
+      function comBotao(botao, promessa){
+        if (botao) { botao.disabled = true; }
+        return Promise.resolve(promessa).then(function(r){
+          if (botao) botao.disabled = false;
+          return r;
+        }, function(e){
+          if (botao) botao.disabled = false;
+          throw e;
+        });
+      }
+
+      /* ---------- autenticação ---------- */
+      function enviarCodigo(email, botao){
+        email = String(email || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setMsg("erro", "Informe um e-mail válido para receber o código.");
+          render(); return;
+        }
+        estado.emailLogin = email;
+        comBotao(botao, sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true } }))
+          .then(function(res){
+            if (res.error) throw res.error;
+            estado.etapaLogin = "codigo";
+            setMsg("", "");
+            render();
+          })
+          .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      }
+
+      function confirmarCodigo(codigo, botao){
+        codigo = digitos(codigo);
+        if (codigo.length !== 6) {
+          setMsg("erro", "Informe o código de 6 dígitos enviado ao e-mail.");
+          render(); return;
+        }
+        comBotao(botao, sb.auth.verifyOtp({ email: estado.emailLogin, token: codigo, type: "email" }))
+          .then(function(res){
+            if (res.error) throw res.error;
+            setMsg("ok", "Acesso confirmado. Bem-vindo à área do cliente.");
+            return aoEntrar(res.data.user);
+          })
+          .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      }
+
+      function entrarComSenha(email, senha, botao){
+        email = String(email || "").trim().toLowerCase();
+        if (!email || !senha) {
+          setMsg("erro", "Informe o e-mail e a senha, ou receba o código por e-mail.");
+          estado.emailLogin = email;
+          render(); return;
+        }
+        estado.emailLogin = email;
+        comBotao(botao, sb.auth.signInWithPassword({ email: email, password: senha }))
+          .then(function(res){
+            if (res.error) throw res.error;
+            setMsg("ok", "Acesso confirmado. Bem-vindo à área do cliente.");
+            return aoEntrar(res.data.user);
+          })
+          .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      }
+
+      /* ---------- gravações ---------- */
+      function dadosForm(form){
+        var fd = new FormData(form), out = {};
+        fd.forEach(function(v, k){ out[k] = typeof v === "string" ? v.trim() : v; });
+        return out;
+      }
+      function limpar(obj, campos){
+        var out = {};
+        campos.forEach(function(c){ out[c] = vazioOuNull(obj[c]); });
+        return out;
+      }
+      function salvar(entidade, registro, textoOk, botao){
+        var id = estado.editando[entidade];
+        var q = id
+          ? sb.from(entidade).update(registro).eq("id", id)
+          : sb.from(entidade).insert(registro);
+        return comBotao(botao, q.then(function(res){
+          if (res.error) throw res.error;
+        })).then(function(){
+          delete estado.editando[entidade];
+          estado.confirmarExclusao = "";
+          return recarregar(textoOk);
+        }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      }
+
+      function sugestaoWhatsApp(andamento){
+        var p = processoPorId(andamento.processo_id);
+        var c = p ? clientePorId(p.cliente_id) : null;
+        var nome = c ? primeiroNome(c.nome) : "";
+        var fato = {
+          distribuicao: "o seu processo foi distribuído e já está em tramitação",
+          tutela_deferida: "houve uma decisão favorável em caráter de urgência no seu processo",
+          resultado_favoravel: "houve um resultado favorável no seu processo",
+          sentenca_favoravel: "saiu a sentença do seu processo, com resultado favorável",
+          acordao_favoravel: "saiu a decisão do tribunal no seu processo, com resultado favorável",
+          stj_favoravel: "saiu a decisão do STJ no seu processo, com resultado favorável"
+        }[andamento.tipo] || "houve uma movimentação relevante no seu processo";
+        return "Olá" + (nome ? ", " + nome : "") + ". Aqui é do escritório do Dr. Leonardo Moura. " +
+          "Com transparência: " + fato + ". Os detalhes estão na sua área do cliente no site. " +
+          "Para explicar os próximos passos com calma, fica o convite para uma reunião on-line — " +
+          "é só responder por aqui com um horário que funcione. Leonardo Moura, OAB/RJ 166.735.";
+      }
+
+      function tratarSubmit(form, botao){
+        var d = dadosForm(form);
+        switch (form.id) {
+          case "form-login": enviarCodigo(d.email, botao); return;
+          case "form-codigo": confirmarCodigo(d.codigo || (form.querySelector("#login-codigo") || {}).value, botao); return;
+
+          case "form-meus-dados": {
+            var c = estado.meuCliente;
+            var novoEmail = String(d.email || "").trim().toLowerCase();
+            var trocouEmail = novoEmail && novoEmail !== String(estado.usuario.email || "").toLowerCase();
+            var registro = limpar(d, ["telefone", "whatsapp", "telefone_contato",
+                                      "endereco", "cidade", "cep"]);
+            registro.uf = vazioOuNull(String(d.uf || "").toUpperCase());
+            registro.email = novoEmail || c.email;
+            var inicio = trocouEmail
+              ? sb.auth.updateUser({ email: novoEmail }).then(function(res){
+                  if (res.error) throw res.error;
+                })
+              : Promise.resolve();
+            comBotao(botao, inicio.then(function(){
+              return sb.from("clientes").update(registro).eq("id", c.id)
+                .then(function(res){ if (res.error) throw res.error; });
+            })).then(function(){
+              return recarregar(trocouEmail
+                ? "Dados atualizados. Uma confirmação foi enviada ao novo e-mail; após confirmar, o código de acesso passa a ser enviado para ele."
+                : "Dados atualizados.");
+            }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            return;
+          }
+          case "form-senha": {
+            if (!d.nova_senha || d.nova_senha.length < 8) {
+              setMsg("erro", "A senha precisa ter pelo menos 8 caracteres."); render(); return;
+            }
+            if (d.nova_senha !== d.confirma_senha) {
+              setMsg("erro", "A confirmação não confere com a nova senha."); render(); return;
+            }
+            comBotao(botao, sb.auth.updateUser({ password: d.nova_senha }).then(function(res){
+              if (res.error) throw res.error;
+            })).then(function(){
+              setMsg("ok", "Senha definida. Nos próximos acessos, é possível entrar com e-mail e senha, ou continuar usando o código.");
+              render();
+            }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            return;
+          }
+          case "form-mensagem": {
+            if (!d.texto) { setMsg("erro", "Escreva a mensagem antes de enviar."); render(); return; }
+            comBotao(botao, sb.from("mensagens").insert({
+              cliente_id: estado.meuCliente.id, autor: "cliente", texto: d.texto
+            }).then(function(res){ if (res.error) throw res.error; }))
+            .then(function(){ return recarregar("Mensagem enviada ao escritório."); })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            return;
+          }
+          case "form-resposta": {
+            if (!d.texto) { setMsg("erro", "Escreva a resposta antes de enviar."); render(); return; }
+            comBotao(botao, sb.from("mensagens").insert({
+              cliente_id: estado.msgClienteId, autor: "escritorio", texto: d.texto
+            }).then(function(res){ if (res.error) throw res.error; }))
+            .then(function(){ return recarregar("Resposta enviada ao cliente."); })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            return;
+          }
+
+          case "form-clientes": {
+            if (!d.nome) { setMsg("erro", "Informe o nome do cliente."); render(); return; }
+            var regC = limpar(d, ["nome", "cpf_cnpj", "rg", "data_nascimento", "estado_civil",
+              "profissao", "telefone", "whatsapp", "telefone_contato", "endereco", "cidade",
+              "cep", "representante_legal", "contato_emergencia", "dados_bancarios", "pix", "observacoes"]);
+            regC.email = vazioOuNull(String(d.email || "").toLowerCase());
+            regC.uf = vazioOuNull(String(d.uf || "").toUpperCase());
+            salvar("clientes", regC, estado.editando.clientes ? "Ficha do cliente atualizada." : "Cliente cadastrado.", botao);
+            return;
+          }
+          case "form-processos": {
+            if (!d.cliente_id) { setMsg("erro", "Selecione o cliente do processo."); render(); return; }
+            salvar("processos", limpar(d, ["cliente_id", "numero", "tribunal", "vara",
+              "partes", "area", "objeto", "status"]),
+              estado.editando.processos ? "Processo atualizado." : "Processo cadastrado.", botao);
+            return;
+          }
+          case "form-andamentos": {
+            if (!d.processo_id || !d.titulo) {
+              setMsg("erro", "Selecione o processo e informe o título do andamento."); render(); return;
+            }
+            var regA = limpar(d, ["processo_id", "data", "tipo", "titulo", "descricao", "mensagem_sugerida"]);
+            regA.aprovado = d.aprovado === "sim";
+            if (!regA.mensagem_sugerida && TIPOS_RELEVANTES.indexOf(regA.tipo) > -1)
+              regA.mensagem_sugerida = sugestaoWhatsApp(regA);
+            salvar("andamentos", regA,
+              estado.editando.andamentos ? "Andamento atualizado."
+                : (regA.mensagem_sugerida
+                    ? "Andamento registrado. A sugestão de WhatsApp aguarda aprovação antes de qualquer envio."
+                    : "Andamento registrado."), botao);
+            return;
+          }
+          case "form-prazos": {
+            if (!d.processo_id || !d.descricao || !d.data_hora) {
+              setMsg("erro", "Selecione o processo e informe descrição, data e hora."); render(); return;
+            }
+            var regP = limpar(d, ["processo_id", "tipo", "descricao", "local"]);
+            regP.data_hora = new Date(d.data_hora).toISOString();
+            salvar("prazos", regP, estado.editando.prazos ? "Registro atualizado." : "Prazo/audiência registrado.", botao);
+            return;
+          }
+          case "form-documentos": {
+            if (!d.cliente_id || !d.nome) {
+              setMsg("erro", "Selecione o cliente e informe o documento."); render(); return;
+            }
+            salvar("documentos", limpar(d, ["cliente_id", "processo_id", "nome", "status"]),
+              estado.editando.documentos ? "Documento atualizado." : "Documento registrado.", botao);
+            return;
+          }
+          case "form-contratos": {
+            if (!d.cliente_id) { setMsg("erro", "Selecione o cliente do contrato."); render(); return; }
+            var regCt = limpar(d, ["cliente_id", "descricao"]);
+            regCt.valor = parseValor(d.valor);
+            salvar("contratos", regCt, estado.editando.contratos ? "Contrato atualizado." : "Contrato registrado.", botao);
+            return;
+          }
+          case "form-pagamentos": {
+            if (!d.contrato_id) { setMsg("erro", "Selecione o contrato do pagamento."); render(); return; }
+            var regPg = limpar(d, ["contrato_id", "descricao", "vencimento", "pago_em"]);
+            regPg.valor = parseValor(d.valor);
+            salvar("pagamentos", regPg, estado.editando.pagamentos ? "Pagamento atualizado." : "Pagamento registrado.", botao);
+            return;
+          }
+        }
+      }
+
+      /* ---------- eventos ---------- */
+      root.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        if (!sb) { setMsg("erro", "O serviço de acesso não carregou nesta conexão."); render(); return; }
+        tratarSubmit(ev.target, ev.target.querySelector('button[type="submit"]'));
+      });
+
+      root.addEventListener("click", function(ev){
+        var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
+        if (!el) return;
+        var acao = el.getAttribute("data-action");
+        if (acao === "entrar-senha") {
+          var email = (document.getElementById("f-email") || {}).value;
+          var senha = (document.getElementById("f-senha") || {}).value;
+          entrarComSenha(email, senha, el);
+        } else if (acao === "reenviar-codigo") {
+          enviarCodigo(estado.emailLogin, el);
+        } else if (acao === "trocar-email") {
+          estado.etapaLogin = "email"; setMsg("", ""); render();
+        } else if (acao === "sair") {
+          sb.auth.signOut().then(function(){
+            estado.usuario = null; estado.admin = false; estado.meuCliente = null;
+            estado.editando = {}; estado.confirmarExclusao = "";
+            setMsg("ok", "Sessão encerrada.");
+            render();
+          });
+        } else if (acao === "aba-cliente" || acao === "aba-admin") {
+          if (acao === "aba-cliente") estado.aba = el.getAttribute("data-aba");
+          else estado.abaAdmin = el.getAttribute("data-aba");
+          estado.editando = {}; estado.confirmarExclusao = ""; setMsg("", "");
+          render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "editar") {
+          estado.editando[el.getAttribute("data-entidade")] = el.getAttribute("data-id");
+          estado.confirmarExclusao = ""; setMsg("", "");
+          render();
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (acao === "cancelar-edicao") {
+          estado.editando = {}; setMsg("", ""); render();
+        } else if (acao === "pedir-exclusao") {
+          estado.confirmarExclusao = el.getAttribute("data-entidade") + ":" + el.getAttribute("data-id");
+          render();
+        } else if (acao === "cancelar-exclusao") {
+          estado.confirmarExclusao = ""; render();
+        } else if (acao === "excluir") {
+          var entidade = el.getAttribute("data-entidade"), id = el.getAttribute("data-id");
+          comBotao(el, sb.from(entidade).delete().eq("id", id).then(function(res){
+            if (res.error) throw res.error;
+          })).then(function(){
+            estado.confirmarExclusao = "";
+            if (estado.editando[entidade] === id) delete estado.editando[entidade];
+            return recarregar("Registro excluído.");
+          }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+        } else if (acao === "aprovar-andamento") {
+          comBotao(el, sb.from("andamentos").update({ aprovado: true })
+            .eq("id", el.getAttribute("data-id")).then(function(res){
+              if (res.error) throw res.error;
+            })).then(function(){ return recarregar("Andamento aprovado e publicado na página do cliente."); })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+        } else if (acao === "aprovar-mensagem") {
+          comBotao(el, sb.from("andamentos").update({ mensagem_aprovada: true })
+            .eq("id", el.getAttribute("data-id")).then(function(res){
+              if (res.error) throw res.error;
+            })).then(function(){
+              return recarregar("Mensagem aprovada. O envio é feito pelo botão de WhatsApp, com conferência antes de enviar.");
+            }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+        } else if (acao === "marcar-enviada") {
+          comBotao(el, sb.from("andamentos")
+            .update({ mensagem_enviada_em: new Date().toISOString() })
+            .eq("id", el.getAttribute("data-id")).then(function(res){
+              if (res.error) throw res.error;
+            })).then(function(){ return recarregar("Mensagem marcada como enviada."); })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+        }
+      });
+
+      root.addEventListener("input", function(ev){
+        if (ev.target.id === "busca-cliente") {
+          estado.buscaCliente = ev.target.value;
+          var lista = document.getElementById("lista-clientes");
+          if (lista) lista.innerHTML = listaClientesHTML();
+        }
+        if (ev.target.id === "login-codigo") {
+          ev.target.value = digitos(ev.target.value).slice(0, 6);
+        }
+      });
+
+      root.addEventListener("change", function(ev){
+        if (ev.target.id === "msg-cliente") {
+          estado.msgClienteId = ev.target.value;
+          setMsg("", "");
+          render();
+        }
+      });
+
+      /* ---------- início ---------- */
+      render();
+      if (sb) {
+        var veioDeLink = /access_token=/.test(window.location.hash || "");
+        sb.auth.getSession().then(function(res){
+          var sessao = res.data && res.data.session;
+          if (sessao && sessao.user) {
+            if (veioDeLink) window.location.hash = "#/area-do-cliente";
+            aoEntrar(sessao.user);
+          } else if (veioDeLink) {
+            window.location.hash = "#/area-do-cliente";
+          }
+        }).catch(function(){ /* mantém a tela de acesso */ });
+      }
+    })();
     </script>
   </body>
 </html>
