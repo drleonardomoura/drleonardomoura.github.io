@@ -468,9 +468,6 @@
       .btn-danger{background:transparent; color:#e8a09a; border:1px solid rgba(232,160,154,.45)}
       .btn-danger:hover{border-color:#e8a09a}
       .login-actions{display:flex; flex-direction:column; gap:12px; margin-top:6px}
-      .login-or{display:flex; align-items:center; gap:14px; color:var(--muted-2); font-size:.82rem; letter-spacing:.14em; text-transform:uppercase; margin:22px 0 18px}
-      .login-or::before, .login-or::after{content:""; flex:1; height:1px; background:var(--line-soft)}
-      .code-input{letter-spacing:.45em; text-align:center; font-size:1.35rem !important; font-weight:700}
       .form-msg{border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:0 0 18px; font-size:.94rem; line-height:1.6; color:var(--body); background:rgba(201,164,92,.06)}
       .form-msg.erro{border-color:rgba(232,160,154,.55); color:#f0c4bf; background:rgba(160,60,50,.12)}
       .form-msg.ok{border-color:rgba(120,200,150,.5); color:#cdeeda; background:rgba(40,120,70,.14)}
@@ -836,20 +833,24 @@
           <div class="cliente-card" id="cliente-card">
             <div class="rule"><span>Acesso restrito</span></div>
             <h2 tabindex="-1" id="cliente-title">Área do cliente</h2>
-            <p class="intro" id="cliente-intro">Espaço reservado aos clientes do escritório para acompanhar as informações detalhadas do seu processo. O acesso é feito com o e-mail cadastrado pelo escritório: um código de 6 dígitos é enviado à caixa de entrada, sem necessidade de senha. Quem preferir pode definir uma senha após o primeiro acesso e entrar com ela.</p>
+            <p class="intro" id="cliente-intro">Espaço reservado aos clientes do escritório para acompanhar as informações detalhadas do seu processo. O acesso é feito com o login e a senha criados pelo escritório e entregues a cada cliente.</p>
 
             <div id="cliente-root">
               <form id="login-form" novalidate>
                 <div class="cliente-field">
-                  <label for="login-email">E-mail cadastrado</label>
-                  <input id="login-email" type="email" placeholder="seuemail@gmail.com" autocomplete="email" inputmode="email" />
+                  <label for="login-usuario">Login</label>
+                  <input id="login-usuario" type="text" placeholder="Seu login" autocomplete="username" autocapitalize="none" />
+                </div>
+                <div class="cliente-field">
+                  <label for="login-senha">Senha</label>
+                  <input id="login-senha" type="password" placeholder="Sua senha" autocomplete="current-password" />
                 </div>
                 <div class="login-actions">
-                  <button class="btn btn-gold btn-block" type="submit">Receber código por e-mail</button>
+                  <button class="btn btn-gold btn-block" type="submit">Entrar</button>
                 </div>
               </form>
               <div class="cliente-note">
-                <p>O acesso é liberado pelo escritório, cliente a cliente, com o e-mail informado no cadastro. Se você já é cliente e o acesso ainda não foi liberado, solicite a liberação pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>
+                <p>O login e a senha são criados pelo escritório, cliente a cliente. Se você já é cliente e ainda não recebeu o seu acesso, ou esqueceu a senha, solicite pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>
               </div>
             </div>
           </div>
@@ -1263,16 +1264,20 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script>
     /* ============ ÁREA DO CLIENTE — Supabase ============
-       Login único por e-mail: código de 6 dígitos (OTP) ou senha definida
-       após o primeiro acesso. Administrador: e-mail do escritório.
-       Cliente: somente os próprios dados, conforme as regras do banco. */
+       Acesso por login e senha, criados pelo escritório: no cadastro do
+       cliente, o administrador define o login e a senha temporária, que o
+       cliente pode trocar depois na própria página. Nada é enviado por
+       e-mail. Por dentro, cada login vira um endereço interno do Supabase
+       (login@acesso.leonardomoura.adv.br), guardado na ficha do cliente;
+       o login "leonardo" é o do administrador. Cliente: somente os
+       próprios dados, conforme as regras do banco. */
     (function(){
       "use strict";
       var SUPABASE_URL = "https://civmfatiqodqwdpdhkdv.supabase.co";
       var SUPABASE_KEY = "sb_publishable_J3CAHnQzQlJz8QP81jOoXg_BB3thBcp";
       var ADMIN_EMAIL = "drleonardomoura@gmail.com";
       var WA_ESCRITORIO = "https://wa.me/5521964508243?text=" +
-        encodeURIComponent("Olá, Dr. Leonardo. Sou cliente e gostaria de solicitar a liberação do meu acesso à área do cliente para acompanhar meu processo.");
+        encodeURIComponent("Olá, Dr. Leonardo. Sou cliente e gostaria de solicitar meu login e senha da área do cliente para acompanhar meu processo.");
 
       var root = document.getElementById("cliente-root");
       var card = document.getElementById("cliente-card");
@@ -1282,13 +1287,13 @@
       var sb = null;
       if (window.supabase && window.supabase.createClient) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-          auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: true }
+          auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }
         });
       }
 
       var estado = {
         usuario: null, admin: false, carregando: false,
-        etapaLogin: "email", emailLogin: "",
+        loginDigitado: "",
         aba: "dados", abaAdmin: "clientes",
         msg: null, editando: {}, confirmarExclusao: "",
         buscaCliente: "", msgClienteId: "",
@@ -1351,17 +1356,15 @@
         var m = String((e && e.message) || e || "");
         var baixo = m.toLowerCase();
         if (baixo.indexOf("invalid login credentials") > -1)
-          return "E-mail ou senha incorretos. Se a senha ainda não foi definida, entre com o código enviado ao e-mail.";
-        if (baixo.indexOf("token") > -1 && (baixo.indexOf("expired") > -1 || baixo.indexOf("invalid") > -1))
-          return "Código inválido ou expirado. Solicite um novo código e tente novamente.";
+          return "Login ou senha incorretos. Confira os dados entregues pelo escritório e tente novamente.";
         if (baixo.indexOf("rate limit") > -1 || baixo.indexOf("too many") > -1)
           return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
         if (baixo.indexOf("password") > -1 && baixo.indexOf("least") > -1)
           return "A senha precisa ter pelo menos 8 caracteres.";
         if (baixo.indexOf("failed to fetch") > -1 || baixo.indexOf("network") > -1)
           return "Sem conexão com o servidor de acesso. Verifique a internet e tente novamente.";
-        if (baixo.indexOf("email") > -1 && baixo.indexOf("invalid") > -1)
-          return "Informe um e-mail válido.";
+        if (baixo.indexOf("already registered") > -1 || baixo.indexOf("already exists") > -1)
+          return "Este login já existe. Escolha outro login para o cliente.";
         return "Não foi possível concluir: " + m;
       }
 
@@ -1463,45 +1466,24 @@
         if (!sb) {
           html += '<p class="form-msg erro">O serviço de acesso não carregou nesta conexão. Atualize a página ou solicite atendimento pelo WhatsApp (21) 96450-8243.</p>';
         }
-        if (estado.etapaLogin === "codigo") {
-          html +=
-          '<form id="form-codigo" novalidate>' +
-            '<p class="form-msg ok">Código enviado para <strong>' + esc(estado.emailLogin) + '</strong>. Verifique a caixa de entrada e também o spam ou lixo eletrônico.</p>' +
-            '<div class="cliente-field">' +
-              '<label for="login-codigo">Código de 6 dígitos</label>' +
-              '<input id="login-codigo" name="codigo" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />' +
-            "</div>" +
+        html +=
+          '<form id="form-login" novalidate>' +
+            campo("login", "Login", estado.loginDigitado,
+                  { placeholder: "Seu login", autocomplete: "username", required: true }) +
+            campo("senha", "Senha", "",
+                  { tipo: "password", placeholder: "Sua senha", autocomplete: "current-password", required: true }) +
             '<div class="login-actions">' +
               '<button class="btn btn-gold btn-block" type="submit">Entrar</button>' +
-              '<button class="btn btn-ghost btn-block" type="button" data-action="reenviar-codigo">Reenviar código</button>' +
-              '<button class="btn btn-ghost btn-block" type="button" data-action="trocar-email">Usar outro e-mail</button>' +
             "</div>" +
-          "</form>";
-        } else {
-          html +=
-          '<form id="form-login" novalidate>' +
-            campo("email", "E-mail cadastrado", estado.emailLogin,
-                  { tipo: "email", placeholder: "seuemail@gmail.com", autocomplete: "email", inputmode: "email", required: true }) +
-            '<div class="login-actions">' +
-              '<button class="btn btn-gold btn-block" type="submit">Receber código por e-mail</button>' +
-            "</div>" +
-            '<div class="login-or">ou, com senha definida</div>' +
-            campo("senha", "Senha", "",
-                  { tipo: "password", placeholder: "Sua senha", autocomplete: "current-password",
-                    hint: "A senha é definida pelo próprio cliente após o primeiro acesso pelo código." }) +
-            '<div class="login-actions">' +
-              '<button class="btn btn-ghost btn-block" type="button" data-action="entrar-senha">Entrar com senha</button>' +
-            "</div>" +
-          "</form>";
-        }
-        html +=
+          "</form>" +
           '<div class="cliente-note">' +
-            '<p>O acesso é liberado pelo escritório, cliente a cliente, com o e-mail informado no cadastro. ' +
-            'Se você já é cliente e o acesso ainda não foi liberado, solicite a liberação pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>' +
+            '<p>O login e a senha são criados pelo escritório, cliente a cliente. ' +
+            'Se você já é cliente e ainda não recebeu o seu acesso, ou esqueceu a senha, ' +
+            'solicite pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>' +
             '<a class="btn btn-gold" href="' + WA_ESCRITORIO + '" target="_blank" rel="noopener">Solicitar acesso pelo WhatsApp</a>' +
           "</div>";
         root.innerHTML = html;
-        var foco = document.getElementById(estado.etapaLogin === "codigo" ? "login-codigo" : "f-email");
+        var foco = document.getElementById("f-login");
         if (foco && window.location.hash === "#/area-do-cliente") foco.focus({ preventScroll: true });
       }
 
@@ -1522,14 +1504,13 @@
         if (intro) intro.style.display = "none";
         var c = estado.meuCliente;
         var html = topoPainel(c
-          ? "Acesso de <b>" + esc(c.nome) + "</b> · " + esc(estado.usuario.email)
-          : "Acesso de <b>" + esc(estado.usuario.email) + "</b>");
+          ? "Acesso de <b>" + esc(c.nome) + "</b> · login " + esc(loginDoEmail(c.email || estado.usuario.email))
+          : "Acesso de <b>" + esc(loginDoEmail(estado.usuario.email)) + "</b>");
         html += msgHTML();
         if (!c) {
           html += '<div class="panel-sec"><h3>Acesso ainda não liberado</h3>' +
-            "<p>Este e-mail ainda não está vinculado a um cadastro de cliente do escritório. " +
-            "A liberação é feita cliente a cliente, com o e-mail informado no cadastro. " +
-            "Se o cadastro foi feito com outro e-mail, saia e entre com aquele endereço. " +
+            "<p>Este login ainda não está vinculado a um cadastro de cliente do escritório. " +
+            "O acesso é criado pelo escritório, cliente a cliente, com login e senha próprios. " +
             "Persistindo a dúvida, o atendimento é pelo WhatsApp <strong>(21) 96450-8243</strong>.</p>" +
             '<a class="btn btn-gold" href="' + WA_ESCRITORIO + '" target="_blank" rel="noopener">Solicitar liberação pelo WhatsApp</a></div>';
           root.innerHTML = html;
@@ -1549,15 +1530,14 @@
         if (aba === "dados") {
           return "<h3>Meus dados</h3>" +
             "<p>Nome, CPF/CNPJ, RG e data de nascimento são dados de identificação e só podem ser alterados pelo escritório. " +
-            "Telefone, WhatsApp, endereço e e-mail de acesso podem ser atualizados diretamente nesta página.</p>" +
+            "Telefone, WhatsApp e endereço podem ser atualizados diretamente nesta página. O login de acesso é definido pelo escritório e a senha pode ser trocada na aba Senha.</p>" +
             '<form id="form-meus-dados" novalidate><div class="form-grid">' +
               campo("nome", "Nome completo", c.nome, { disabled: true, full: true }) +
               campo("cpf_cnpj", "CPF/CNPJ", c.cpf_cnpj, { disabled: true }) +
               campo("rg", "RG", c.rg, { disabled: true }) +
               campo("data_nascimento", "Data de nascimento", c.data_nascimento ? fmtData(c.data_nascimento) : "", { disabled: true }) +
-              campo("email", "E-mail de acesso (Gmail)", c.email || estado.usuario.email,
-                    { tipo: "email", autocomplete: "email", inputmode: "email",
-                      hint: "Ao trocar o e-mail, uma confirmação é enviada ao novo endereço e o código de acesso passa a ser enviado para ele." }) +
+              campo("login", "Login de acesso", loginDoEmail(c.email || estado.usuario.email),
+                    { disabled: true, hint: "Definido pelo escritório no cadastro." }) +
               campo("telefone", "Telefone", c.telefone, { tipo: "tel", autocomplete: "tel", inputmode: "tel" }) +
               campo("whatsapp", "WhatsApp", c.whatsapp, { tipo: "tel", inputmode: "tel" }) +
               campo("telefone_contato", "Telefone de contato", c.telefone_contato, { tipo: "tel", inputmode: "tel" }) +
@@ -1653,14 +1633,15 @@
             "</form>";
         }
         if (aba === "seguranca") {
-          return "<h3>Senha de acesso</h3>" +
-            "<p>Quem preferir pode definir uma senha e entrar com ela, sem aguardar o código por e-mail. " +
-            "O código continua disponível a qualquer tempo, inclusive para recuperar o acesso em caso de esquecimento da senha.</p>" +
+          return "<h3>Trocar a senha</h3>" +
+            "<p>A senha temporária entregue pelo escritório pode ser trocada aqui, a qualquer tempo. " +
+            "Nos próximos acessos, entre com o seu login e a nova senha. " +
+            "Se esquecer a senha, solicite uma nova ao escritório pelo WhatsApp (21) 96450-8243.</p>" +
             '<form id="form-senha" novalidate><div class="form-grid">' +
               campo("nova_senha", "Nova senha", "", { tipo: "password", autocomplete: "new-password", hint: "Pelo menos 8 caracteres." }) +
               campo("confirma_senha", "Confirmar a senha", "", { tipo: "password", autocomplete: "new-password" }) +
             "</div>" +
-            '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Definir senha</button></div></form>';
+            '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Trocar senha</button></div></form>';
         }
         return "";
       }
@@ -1674,7 +1655,7 @@
         var sugestoes = d.andamentos.filter(function(a){
           return a.mensagem_sugerida && !a.mensagem_enviada_em;
         }).length;
-        var html = topoPainel("Administrador · <b>" + esc(estado.usuario.email) + "</b>");
+        var html = topoPainel("Administrador · <b>Leonardo Moura</b> · login leonardo");
         html += msgHTML();
         html += '<div class="stats">' +
           '<div class="stat"><b>' + d.clientes.length + "</b><span>Clientes</span></div>" +
@@ -1685,7 +1666,7 @@
         var abas = [["clientes", "Clientes"], ["processos", "Processos"],
                     ["andamentos", "Andamentos"], ["prazos", "Prazos e audiências"],
                     ["documentos", "Documentos"], ["contratos", "Contrato e pagamentos"],
-                    ["mensagens", "Mensagens"]];
+                    ["mensagens", "Mensagens"], ["seguranca", "Minha senha"]];
         html += abasHTML(abas, estado.abaAdmin, "aba-admin");
         html += '<div class="panel-sec">' + secaoAdmin(estado.abaAdmin) + "</div>";
         root.innerHTML = html;
@@ -1694,15 +1675,15 @@
       function listaClientesHTML(){
         var busca = estado.buscaCliente.toLowerCase();
         var lista = estado.dados.clientes.filter(function(c){
-          return !busca || (c.nome + " " + (c.email || "") + " " + (c.cpf_cnpj || "")).toLowerCase().indexOf(busca) > -1;
+          return !busca || (c.nome + " " + loginDoEmail(c.email) + " " + (c.cpf_cnpj || "")).toLowerCase().indexOf(busca) > -1;
         });
         if (!lista.length) return vazio("Nenhum cliente encontrado.");
         return '<div class="item-list">' + lista.map(function(c){
           return '<div class="item"><h5>' + esc(c.nome) +
-            badge(c.auth_user_id ? "acesso vinculado" : "aguardando 1º acesso", c.auth_user_id ? "ok" : "pendente") + "</h5>" +
+            badge(c.auth_user_id ? "acesso criado" : "sem acesso criado", c.auth_user_id ? "ok" : "pendente") + "</h5>" +
             '<p class="meta">' +
               (c.cpf_cnpj ? "<b>CPF/CNPJ:</b> " + esc(c.cpf_cnpj) + "<br />" : "") +
-              (c.email ? "<b>E-mail de acesso:</b> " + esc(c.email) + "<br />" : "") +
+              (c.email ? "<b>Login:</b> " + esc(loginDoEmail(c.email)) + "<br />" : "") +
               (c.whatsapp || c.telefone ? "<b>WhatsApp/telefone:</b> " + esc(c.whatsapp || c.telefone) + "<br />" : "") +
               (c.cidade ? "<b>Cidade:</b> " + esc(c.cidade) + (c.uf ? "/" + esc(c.uf) : "") : "") +
             "</p>" + acoesItem("clientes", c.id) + "</div>";
@@ -1716,7 +1697,9 @@
           r = registroEditando("clientes") || {};
           ed = !!estado.editando.clientes;
           return "<h3>" + (ed ? "Editar cliente" : "Cadastrar cliente") + "</h3>" +
-            "<p>O e-mail informado na ficha é o endereço de acesso do cliente: é para ele que o código de 6 dígitos é enviado no primeiro acesso, quando o vínculo com o cadastro é feito automaticamente.</p>" +
+            (ed
+              ? "<p>O login de acesso foi criado no cadastro e não muda. A senha temporária foi entregue ao cliente, que pode trocá-la na página dele.</p>"
+              : "<p>Você cria o acesso do cliente: defina o login e a senha temporária e passe os dois ao cliente. Ele entra com eles e pode trocar a senha depois, na página dele. Nada é enviado por e-mail.</p>") +
             '<form id="form-clientes" novalidate><div class="form-grid">' +
               campo("nome", "Nome completo", r.nome, { required: true, full: true }) +
               campo("cpf_cnpj", "CPF/CNPJ", r.cpf_cnpj, {}) +
@@ -1724,7 +1707,15 @@
               campo("data_nascimento", "Data de nascimento", r.data_nascimento || "", { tipo: "date" }) +
               campo("estado_civil", "Estado civil", r.estado_civil, {}) +
               campo("profissao", "Profissão", r.profissao, {}) +
-              campo("email", "E-mail de acesso (Gmail)", r.email, { tipo: "email", inputmode: "email" }) +
+              (ed
+                ? campo("login", "Login de acesso", loginDoEmail(r.email),
+                        { disabled: true, hint: "Criado no cadastro do cliente." })
+                : campo("login", "Login do cliente", "",
+                        { placeholder: "Ex.: maria.silva", autocomplete: "off", required: true,
+                          hint: "Sem espaços e sem acento: letras, números, ponto, hífen ou sublinhado." }) +
+                  campo("senha_temporaria", "Senha temporária", "",
+                        { tipo: "password", autocomplete: "new-password", required: true,
+                          hint: "Pelo menos 8 caracteres. Passe ao cliente junto com o login." })) +
               campo("telefone", "Telefone", r.telefone, { tipo: "tel", inputmode: "tel" }) +
               campo("whatsapp", "WhatsApp", r.whatsapp, { tipo: "tel", inputmode: "tel" }) +
               campo("telefone_contato", "Telefone de contato", r.telefone_contato, { tipo: "tel", inputmode: "tel" }) +
@@ -1740,8 +1731,18 @@
             "</div>" + botoesForm(ed, "Cadastrar cliente") + "</form>" +
             "<h4>Clientes cadastrados</h4>" +
             '<div class="cliente-field search-row"><label for="busca-cliente">Buscar cliente</label>' +
-            '<input id="busca-cliente" type="search" value="' + esc(estado.buscaCliente) + '" placeholder="Nome, e-mail ou CPF/CNPJ" /></div>' +
+            '<input id="busca-cliente" type="search" value="' + esc(estado.buscaCliente) + '" placeholder="Nome, login ou CPF/CNPJ" /></div>' +
             '<div id="lista-clientes">' + listaClientesHTML() + "</div>";
+        }
+        if (aba === "seguranca") {
+          return "<h3>Minha senha</h3>" +
+            "<p>Troque a senha do seu acesso de administrador (login leonardo). " +
+            "Nos próximos acessos, entre com o login leonardo e a nova senha.</p>" +
+            '<form id="form-senha" novalidate><div class="form-grid">' +
+              campo("nova_senha", "Nova senha", "", { tipo: "password", autocomplete: "new-password", hint: "Pelo menos 8 caracteres." }) +
+              campo("confirma_senha", "Confirmar a senha", "", { tipo: "password", autocomplete: "new-password" }) +
+            "</div>" +
+            '<div class="login-actions"><button class="btn btn-gold btn-block" type="submit">Trocar senha</button></div></form>';
         }
         if (aba === "processos") {
           r = registroEditando("processos") || {};
@@ -2002,9 +2003,8 @@
             estado.meuCliente = null;
           });
         }
-        /* vínculo do primeiro acesso: casa o e-mail autenticado com a ficha
-           cadastrada pelo escritório (função no banco; se ainda não existir,
-           a página segue e mostra o aviso de acesso não liberado) */
+        /* o vínculo já nasce no cadastro, quando o administrador cria o
+           acesso; a função do banco fica como reserva para fichas antigas */
         return sb.rpc("vincular_cliente").then(function(){}, function(){})
           .then(function(){ return buscar("clientes"); })
           .then(function(clientes){
@@ -2034,7 +2034,6 @@
       function aoEntrar(usuario){
         estado.usuario = usuario;
         estado.admin = String(usuario.email || "").toLowerCase() === ADMIN_EMAIL;
-        estado.etapaLogin = "email";
         return carregar().then(function(){
           if (!estado.msg) setMsg("", "");
           render();
@@ -2065,31 +2064,36 @@
         });
       }
 
-      /* ---------- autenticação ---------- */
-      function enviarCodigo(email, botao){
-        email = String(email || "").trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setMsg("erro", "Informe um e-mail válido para receber o código.");
-          render(); return;
-        }
-        estado.emailLogin = email;
-        comBotao(botao, sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true } }))
-          .then(function(res){
-            if (res.error) throw res.error;
-            estado.etapaLogin = "codigo";
-            setMsg("", "");
-            render();
-          })
-          .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      /* ---------- autenticação: login e senha ---------- */
+      var DOMINIO_ACESSO = "acesso.leonardomoura.adv.br";
+      function normalizarLogin(v){ return String(v || "").trim().toLowerCase(); }
+      function loginValido(login){ return /^[a-z0-9][a-z0-9._-]*$/.test(login); }
+      function emailDoLogin(login){
+        login = normalizarLogin(login);
+        if (login.indexOf("@") > -1) return login;
+        if (login === "leonardo") return ADMIN_EMAIL;
+        return login + "@" + DOMINIO_ACESSO;
+      }
+      function loginDoEmail(email){
+        email = String(email || "").toLowerCase();
+        if (email === ADMIN_EMAIL) return "leonardo";
+        var sufixo = "@" + DOMINIO_ACESSO;
+        if (email.slice(-sufixo.length) === sufixo) return email.slice(0, -sufixo.length);
+        return email;
       }
 
-      function confirmarCodigo(codigo, botao){
-        codigo = digitos(codigo);
-        if (codigo.length !== 6) {
-          setMsg("erro", "Informe o código de 6 dígitos enviado ao e-mail.");
+      function entrar(login, senha, botao){
+        login = normalizarLogin(login);
+        estado.loginDigitado = login;
+        if (!login || !senha) {
+          setMsg("erro", "Informe o login e a senha entregues pelo escritório.");
           render(); return;
         }
-        comBotao(botao, sb.auth.verifyOtp({ email: estado.emailLogin, token: codigo, type: "email" }))
+        if (login.indexOf("@") === -1 && !loginValido(login)) {
+          setMsg("erro", "Login inválido. Confira o login entregue pelo escritório, sem espaços e sem acento.");
+          render(); return;
+        }
+        comBotao(botao, sb.auth.signInWithPassword({ email: emailDoLogin(login), password: senha }))
           .then(function(res){
             if (res.error) throw res.error;
             setMsg("ok", "Acesso confirmado. Bem-vindo à área do cliente.");
@@ -2098,21 +2102,23 @@
           .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
       }
 
-      function entrarComSenha(email, senha, botao){
-        email = String(email || "").trim().toLowerCase();
-        if (!email || !senha) {
-          setMsg("erro", "Informe o e-mail e a senha, ou receba o código por e-mail.");
-          estado.emailLogin = email;
-          render(); return;
-        }
-        estado.emailLogin = email;
-        comBotao(botao, sb.auth.signInWithPassword({ email: email, password: senha }))
-          .then(function(res){
-            if (res.error) throw res.error;
-            setMsg("ok", "Acesso confirmado. Bem-vindo à área do cliente.");
-            return aoEntrar(res.data.user);
-          })
-          .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+      /* cria o acesso do cliente sem derrubar a sessão do administrador:
+         um segundo cliente do Supabase, sem guardar sessão, faz o cadastro
+         com o endereço interno do login e a senha temporária */
+      function criarAcessoCliente(login, senha, nome){
+        var sbNovo = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+        return sbNovo.auth.signUp({
+          email: emailDoLogin(login), password: senha,
+          options: { data: { nome: nome, login: login } }
+        }).then(function(res){
+          if (res.error) throw res.error;
+          var usuario = res.data && res.data.user;
+          if (!usuario || (usuario.identities && usuario.identities.length === 0))
+            throw new Error("Este login já existe. Escolha outro login para o cliente.");
+          return { usuario: usuario, comSessao: !!(res.data && res.data.session) };
+        });
       }
 
       /* ---------- gravações ---------- */
@@ -2161,30 +2167,17 @@
       function tratarSubmit(form, botao){
         var d = dadosForm(form);
         switch (form.id) {
-          case "form-login": enviarCodigo(d.email, botao); return;
-          case "form-codigo": confirmarCodigo(d.codigo || (form.querySelector("#login-codigo") || {}).value, botao); return;
+          case "form-login": entrar(d.login, d.senha, botao); return;
 
           case "form-meus-dados": {
             var c = estado.meuCliente;
-            var novoEmail = String(d.email || "").trim().toLowerCase();
-            var trocouEmail = novoEmail && novoEmail !== String(estado.usuario.email || "").toLowerCase();
             var registro = limpar(d, ["telefone", "whatsapp", "telefone_contato",
                                       "endereco", "cidade", "cep"]);
             registro.uf = vazioOuNull(String(d.uf || "").toUpperCase());
-            registro.email = novoEmail || c.email;
-            var inicio = trocouEmail
-              ? sb.auth.updateUser({ email: novoEmail }).then(function(res){
-                  if (res.error) throw res.error;
-                })
-              : Promise.resolve();
-            comBotao(botao, inicio.then(function(){
-              return sb.from("clientes").update(registro).eq("id", c.id)
-                .then(function(res){ if (res.error) throw res.error; });
-            })).then(function(){
-              return recarregar(trocouEmail
-                ? "Dados atualizados. Uma confirmação foi enviada ao novo e-mail; após confirmar, o código de acesso passa a ser enviado para ele."
-                : "Dados atualizados.");
-            }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
+            comBotao(botao, sb.from("clientes").update(registro).eq("id", c.id)
+              .then(function(res){ if (res.error) throw res.error; }))
+            .then(function(){ return recarregar("Dados atualizados."); })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
             return;
           }
           case "form-senha": {
@@ -2197,7 +2190,7 @@
             comBotao(botao, sb.auth.updateUser({ password: d.nova_senha }).then(function(res){
               if (res.error) throw res.error;
             })).then(function(){
-              setMsg("ok", "Senha definida. Nos próximos acessos, é possível entrar com e-mail e senha, ou continuar usando o código.");
+              setMsg("ok", "Senha alterada. Nos próximos acessos, entre com o seu login e a nova senha.");
               render();
             }).catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
             return;
@@ -2226,9 +2219,44 @@
             var regC = limpar(d, ["nome", "cpf_cnpj", "rg", "data_nascimento", "estado_civil",
               "profissao", "telefone", "whatsapp", "telefone_contato", "endereco", "cidade",
               "cep", "representante_legal", "contato_emergencia", "dados_bancarios", "pix", "observacoes"]);
-            regC.email = vazioOuNull(String(d.email || "").toLowerCase());
             regC.uf = vazioOuNull(String(d.uf || "").toUpperCase());
-            salvar("clientes", regC, estado.editando.clientes ? "Ficha do cliente atualizada." : "Cliente cadastrado.", botao);
+            if (estado.editando.clientes) {
+              salvar("clientes", regC, "Ficha do cliente atualizada.", botao);
+              return;
+            }
+            var login = normalizarLogin(d.login);
+            if (!loginValido(login) || login === "leonardo") {
+              setMsg("erro", "Defina um login válido para o cliente: letras, números, ponto, hífen ou sublinhado, sem espaços e sem acento.");
+              render(); return;
+            }
+            if (!d.senha_temporaria || d.senha_temporaria.length < 8) {
+              setMsg("erro", "Defina a senha temporária do cliente, com pelo menos 8 caracteres.");
+              render(); return;
+            }
+            var loginEmUso = estado.dados.clientes.some(function(c){
+              return String(c.email || "").toLowerCase() === emailDoLogin(login);
+            });
+            if (loginEmUso) {
+              setMsg("erro", "Este login já está em uso por outro cliente. Escolha outro login.");
+              render(); return;
+            }
+            comBotao(botao, criarAcessoCliente(login, d.senha_temporaria, d.nome)
+              .then(function(criado){
+                regC.email = emailDoLogin(login);
+                regC.auth_user_id = criado.usuario.id;
+                return sb.from("clientes").insert(regC).then(function(res){
+                  if (res.error) throw res.error;
+                  return criado;
+                });
+              }))
+            .then(function(criado){
+              return recarregar(criado.comSessao
+                ? "Cliente cadastrado e acesso criado. Passe ao cliente o login " + login +
+                  " e a senha temporária definida; ele pode trocar a senha na página dele."
+                : "Cliente cadastrado e acesso criado, mas o Supabase ainda está pedindo confirmação por e-mail. " +
+                  "Desative a confirmação de e-mail nas configurações de autenticação para o cliente conseguir entrar com login e senha.");
+            })
+            .catch(function(e){ setMsg("erro", traduzirErro(e)); render(); });
             return;
           }
           case "form-processos": {
@@ -2298,15 +2326,7 @@
         var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
         if (!el) return;
         var acao = el.getAttribute("data-action");
-        if (acao === "entrar-senha") {
-          var email = (document.getElementById("f-email") || {}).value;
-          var senha = (document.getElementById("f-senha") || {}).value;
-          entrarComSenha(email, senha, el);
-        } else if (acao === "reenviar-codigo") {
-          enviarCodigo(estado.emailLogin, el);
-        } else if (acao === "trocar-email") {
-          estado.etapaLogin = "email"; setMsg("", ""); render();
-        } else if (acao === "sair") {
+        if (acao === "sair") {
           sb.auth.signOut().then(function(){
             estado.usuario = null; estado.admin = false; estado.meuCliente = null;
             estado.editando = {}; estado.confirmarExclusao = "";
@@ -2369,9 +2389,6 @@
           var lista = document.getElementById("lista-clientes");
           if (lista) lista.innerHTML = listaClientesHTML();
         }
-        if (ev.target.id === "login-codigo") {
-          ev.target.value = digitos(ev.target.value).slice(0, 6);
-        }
       });
 
       root.addEventListener("change", function(ev){
@@ -2385,15 +2402,9 @@
       /* ---------- início ---------- */
       render();
       if (sb) {
-        var veioDeLink = /access_token=/.test(window.location.hash || "");
         sb.auth.getSession().then(function(res){
           var sessao = res.data && res.data.session;
-          if (sessao && sessao.user) {
-            if (veioDeLink) window.location.hash = "#/area-do-cliente";
-            aoEntrar(sessao.user);
-          } else if (veioDeLink) {
-            window.location.hash = "#/area-do-cliente";
-          }
+          if (sessao && sessao.user) aoEntrar(sessao.user);
         }).catch(function(){ /* mantém a tela de acesso */ });
       }
     })();
